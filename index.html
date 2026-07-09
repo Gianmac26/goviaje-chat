@@ -1,0 +1,1714 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sierra Azul · Bandeja de Mensajes</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --azul-egeo: #004a7c;
+      --azul-egeo-dark: #00365a;
+      --celeste-agua: #89cff0;
+      --celeste-claro: #d0e9f7;
+      --verde-vivo: #22c55e;
+      --amarillo-urgente: #f59e0b;
+      --rojo-critico: #ef4444;
+      --surface-bg: #f7f9fb;
+      --surface-card: #ffffff;
+      --surface-mid: #eceef0;
+      --border-soft: #e0e3e5;
+      --texto-principal: #191c1e;
+      --texto-secundario: #6b7280;
+      --texto-placeholder: #9ca3af;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--surface-bg);
+      color: var(--texto-principal);
+      margin: 0;
+    }
+
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      user-select: none;
+    }
+    .icon-fill { font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+
+    .custom-scroll::-webkit-scrollbar { width: 4px; }
+    .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #c3c6d6; border-radius: 99px; }
+
+    .tile { transition: background 150ms ease; }
+    .chip { transition: background 150ms ease, color 150ms ease; }
+    .ia-track { transition: background 200ms ease; }
+    .ia-knob { transition: transform 200ms ease; }
+
+    .nav-item {
+      display: flex; align-items: center; gap: 12px;
+      padding: 10px 12px; border-radius: 8px;
+      color: var(--texto-secundario);
+      border-left: 3px solid transparent;
+      cursor: pointer; transition: background 150ms ease, color 150ms ease;
+      font-size: 14px; font-weight: 500;
+    }
+    .nav-item:hover { background: var(--surface-mid); color: var(--texto-principal); }
+    .nav-item.active {
+      background: rgba(0,74,124,0.08);
+      color: var(--azul-egeo);
+      border-left-color: var(--azul-egeo);
+      font-weight: 700;
+    }
+
+    textarea { font-family: inherit; }
+
+    @media (max-width: 900px) {
+      #sidebar { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="flex h-screen overflow-hidden">
+
+    <!-- COLUMNA 1 — SIDEBAR -->
+    <nav id="sidebar" class="w-[280px] shrink-0 bg-white border-r flex flex-col py-4 gap-4" style="border-color: var(--border-soft);">
+      <div class="px-4 flex items-center gap-3">
+        <div class="w-10 h-10 shrink-0" style="border-radius: 10px; overflow: hidden;">
+          <svg viewBox="0 0 40 40" width="40" height="40" xmlns="http://www.w3.org/2000/svg">
+            <rect width="40" height="40" rx="10" fill="var(--azul-egeo)" />
+            <path d="M20 7 C20 7 11 18 11 25 a9 9 0 0 0 18 0 C29 18 20 7 20 7 Z" fill="var(--celeste-agua)" opacity="0.35" />
+            <text x="20" y="26" text-anchor="middle" font-family="Inter, sans-serif" font-size="14" font-weight="800" fill="#ffffff">SA</text>
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-extrabold leading-tight" style="color: var(--azul-egeo); font-size: 18px;">Sierra Azul</h1>
+          <div class="flex items-center gap-1.5 mt-0.5">
+            <span class="w-2 h-2 rounded-full" style="background: var(--verde-vivo);"></span>
+            <span style="color: var(--texto-secundario); font-size: 11px;">9:30 - 19:30h | En Línea</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-4">
+        <button id="btn-campanas" class="w-full text-white font-semibold rounded-lg py-2.5 px-4 flex items-center justify-center gap-2 text-sm transition-colors"
+          style="background: var(--azul-egeo);"
+          onclick="abrirModalCampana()"
+          onmouseover="this.style.background='var(--azul-egeo-dark)'" onmouseout="this.style.background='var(--azul-egeo)'">
+          <span class="material-symbols-outlined text-[18px]">campaign</span>
+          Campañas de remarketing
+        </button>
+      </div>
+
+      <div class="flex-1 px-3 mt-2 flex flex-col gap-1">
+        <div class="nav-item active" data-nav="inbox" onclick="navegarA('inbox')">
+          <span class="material-symbols-outlined icon-fill">inbox</span>
+          <span>Inbox</span>
+          <span id="inbox-badge" class="ml-auto text-white rounded-full px-2 py-0.5 text-[11px] font-bold" style="background: var(--azul-egeo);">0</span>
+        </div>
+        <div class="nav-item" data-nav="pedidos" onclick="navegarA('pedidos')">
+          <span class="material-symbols-outlined">water_drop</span>
+          <span>Pedidos</span>
+        </div>
+        <div class="nav-item" data-nav="analytics" onclick="navegarA('analytics')">
+          <span class="material-symbols-outlined">leaderboard</span>
+          <span>Analytics</span>
+        </div>
+        <div class="nav-item" data-nav="agentes" onclick="navegarA('agentes')">
+          <span class="material-symbols-outlined">group</span>
+          <span>Agentes</span>
+        </div>
+      </div>
+
+      <div class="px-3 mt-auto">
+        <div id="nav-config" class="nav-item" data-nav="config" onclick="navegarA('config')">
+          <span class="material-symbols-outlined">settings</span>
+          <span>Configuración</span>
+        </div>
+      </div>
+    </nav>
+
+    <!-- COLUMNA 2 — CHAT LIST -->
+    <aside id="chat-list" class="w-[360px] shrink-0 bg-white border-r flex flex-col" style="border-color: var(--border-soft);">
+      <div class="p-4 border-b shrink-0" style="border-color: var(--border-soft);">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="font-bold text-lg" style="color: var(--texto-principal);">Mensajes</h2>
+          <button class="p-1.5 rounded-full transition-colors" style="color: var(--texto-secundario);"
+            onmouseover="this.style.background='var(--surface-mid)'" onmouseout="this.style.background='transparent'">
+            <span class="material-symbols-outlined">filter_list</span>
+          </button>
+        </div>
+
+        <div class="relative">
+          <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" style="color: var(--texto-placeholder);">search</span>
+          <input id="search-input" type="text" placeholder="Buscar cliente o chat..."
+            class="w-full rounded-lg pl-10 pr-4 py-2 text-sm border outline-none transition-all"
+            style="background: var(--surface-bg); border-color: var(--border-soft); color: var(--texto-principal);"
+            onfocus="this.style.borderColor='var(--azul-egeo)'; this.style.background='#fff';"
+            onblur="this.style.borderColor='var(--border-soft)'; this.style.background='var(--surface-bg)';" />
+        </div>
+
+        <div id="filter-chips" class="flex gap-2 mt-4 overflow-x-auto custom-scroll pb-1"></div>
+      </div>
+
+      <div id="tiles" class="flex-1 overflow-y-auto custom-scroll"></div>
+    </aside>
+
+    <!-- COLUMNA 3 — CHAT WINDOW -->
+    <section id="chat-window" class="flex-1 flex flex-col min-w-0" style="background: var(--surface-bg);">
+      <header id="chat-header" class="h-[72px] shrink-0 px-4 flex items-center justify-between border-b bg-white" style="border-color: var(--border-soft);"></header>
+
+      <div id="messages" class="flex-1 overflow-y-auto custom-scroll p-4 flex flex-col gap-3" style="background: #f0f4f8;"></div>
+
+      <footer id="composer" class="relative bg-white border-t p-3 px-4 shrink-0" style="border-color: var(--border-soft);">
+        <div id="hsm-panel" class="hidden absolute left-4 right-4 bottom-full mb-2 bg-white rounded-xl border shadow-xl overflow-hidden" style="border-color: var(--border-soft);">
+          <div class="px-4 py-2.5 border-b text-xs font-bold" style="border-color: var(--border-soft); color: var(--texto-secundario);">Plantillas HSM</div>
+          <div id="hsm-list" class="max-h-72 overflow-y-auto custom-scroll"></div>
+        </div>
+
+        <div class="flex gap-2 mb-3">
+          <button id="btn-hsm" class="flex items-center gap-1.5 text-sm font-medium px-3 py-1.5 rounded-full border transition-colors"
+            style="background: var(--celeste-claro); color: var(--azul-egeo); border-color: var(--celeste-agua);">
+            <span class="material-symbols-outlined text-[16px]">description</span>
+            Plantillas HSM
+            <span class="material-symbols-outlined text-[16px]">arrow_drop_down</span>
+          </button>
+          <button class="flex items-center gap-1.5 text-sm font-medium px-3 py-1.5 rounded-full border transition-colors"
+            style="background: var(--surface-mid); color: var(--texto-secundario); border-color: var(--border-soft);">
+            <span class="material-symbols-outlined text-[16px]">attach_file</span>
+            Adjuntar
+          </button>
+        </div>
+
+        <div class="flex items-end gap-2 rounded-xl border p-2 transition-all" style="background: var(--surface-bg); border-color: var(--border-soft);">
+          <button class="p-2 rounded-full shrink-0 transition-colors" style="color: var(--texto-secundario);"
+            onmouseover="this.style.background='var(--surface-mid)'" onmouseout="this.style.background='transparent'">
+            <span class="material-symbols-outlined">sentiment_satisfied</span>
+          </button>
+          <textarea id="msg-input" rows="1" placeholder="Escribe un mensaje..."
+            class="flex-1 bg-transparent border-none outline-none resize-none text-sm py-2 custom-scroll"
+            style="max-height: 96px; color: var(--texto-principal);"></textarea>
+          <button id="btn-send" class="w-10 h-10 rounded-lg flex items-center justify-center text-white shrink-0 transition-colors"
+            style="background: var(--azul-egeo);"
+            onmouseover="this.style.background='var(--azul-egeo-dark)'" onmouseout="this.style.background='var(--azul-egeo)'">
+            <span class="material-symbols-outlined text-[20px]">send</span>
+          </button>
+        </div>
+      </footer>
+    </section>
+
+    <!-- PANEL PEDIDOS -->
+    <section id="panel-pedidos" class="hidden flex-1 flex flex-col min-w-0 overflow-hidden" style="background: var(--surface-bg);">
+      <header class="h-[72px] shrink-0 px-6 flex items-center justify-between border-b bg-white" style="border-color: var(--border-soft);">
+        <h2 class="font-bold text-lg" style="color: var(--texto-principal);">Pedidos</h2>
+        <button id="btn-nuevo-pedido" class="flex items-center gap-2 px-4 py-2 rounded-lg text-white text-sm font-semibold" style="background: var(--azul-egeo);">
+          <span class="material-symbols-outlined text-[18px]">add</span> Nuevo pedido
+        </button>
+      </header>
+
+      <!-- Stats bar -->
+      <div id="pedidos-stats" class="grid grid-cols-4 gap-4 p-4 shrink-0"></div>
+
+      <!-- Filtros -->
+      <div class="px-4 pb-3 flex items-center gap-3 shrink-0">
+        <select id="pedidos-filtro-estado" class="rounded-lg border px-3 py-2 text-sm outline-none" style="border-color: var(--border-soft);">
+          <option value="todos">Todos los estados</option>
+          <option value="pendiente">Pendiente</option>
+          <option value="en_ruta">En ruta</option>
+          <option value="entregado">Entregado</option>
+          <option value="cancelado">Cancelado</option>
+        </select>
+        <select id="pedidos-filtro-periodo" class="rounded-lg border px-3 py-2 text-sm outline-none" style="border-color: var(--border-soft);">
+          <option value="">Todos</option>
+          <option value="hoy">Hoy</option>
+          <option value="semana">Esta semana</option>
+          <option value="mes">Este mes</option>
+        </select>
+      </div>
+
+      <!-- Tabla -->
+      <div class="flex-1 overflow-y-auto custom-scroll px-4">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="border-b" style="border-color: var(--border-soft);">
+              <th class="text-left py-2 px-2 font-semibold" style="color: var(--texto-secundario);">Cliente</th>
+              <th class="text-left py-2 px-2 font-semibold" style="color: var(--texto-secundario);">Bidones</th>
+              <th class="text-left py-2 px-2 font-semibold" style="color: var(--texto-secundario);">Dirección</th>
+              <th class="text-left py-2 px-2 font-semibold" style="color: var(--texto-secundario);">Estado</th>
+              <th class="text-left py-2 px-2 font-semibold" style="color: var(--texto-secundario);">S/.</th>
+              <th class="py-2 px-2"></th>
+            </tr>
+          </thead>
+          <tbody id="pedidos-tbody"></tbody>
+        </table>
+      </div>
+
+      <!-- Modal nuevo pedido -->
+      <div id="modal-pedido" class="hidden fixed inset-0 z-50 flex items-center justify-center" style="background: rgba(0,0,0,0.4);">
+        <div class="bg-white rounded-xl p-6 w-full max-w-md shadow-xl">
+          <h3 class="font-bold text-base mb-4">Nuevo pedido</h3>
+          <div class="flex flex-col gap-3">
+            <input id="pedido-buscar-cliente" type="text" placeholder="Buscar cliente por nombre o teléfono..."
+              class="border rounded-lg px-3 py-2 text-sm outline-none" style="border-color: var(--border-soft);" />
+            <div id="pedido-cliente-resultado" class="hidden max-h-40 overflow-y-auto border rounded-lg" style="border-color: var(--border-soft);"></div>
+            <input id="pedido-cantidad" type="number" min="1" value="1" placeholder="Bidones"
+              class="border rounded-lg px-3 py-2 text-sm outline-none" style="border-color: var(--border-soft);" />
+            <input id="pedido-direccion" type="text" placeholder="Dirección de entrega"
+              class="border rounded-lg px-3 py-2 text-sm outline-none" style="border-color: var(--border-soft);" />
+            <input id="pedido-total" type="number" step="0.50" placeholder="Total S/."
+              class="border rounded-lg px-3 py-2 text-sm outline-none" style="border-color: var(--border-soft);" />
+            <input id="pedido-notas" type="text" placeholder="Notas (opcional)"
+              class="border rounded-lg px-3 py-2 text-sm outline-none" style="border-color: var(--border-soft);" />
+          </div>
+          <div class="flex gap-2 mt-4 justify-end">
+            <button id="btn-cancelar-pedido" class="px-4 py-2 rounded-lg text-sm" style="color: var(--texto-secundario);">Cancelar</button>
+            <button id="btn-guardar-pedido" class="px-4 py-2 rounded-lg text-sm text-white font-semibold" style="background: var(--azul-egeo);">Guardar pedido</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL AGENTES -->
+    <section id="panel-agentes" class="hidden flex-1 flex flex-col min-w-0 overflow-hidden" style="background: var(--surface-bg);">
+      <header class="h-[72px] shrink-0 px-6 flex items-center justify-between border-b bg-white" style="border-color: var(--border-soft);">
+        <h2 class="font-bold text-lg" style="color: var(--texto-principal);">Agentes</h2>
+        <button id="btn-nuevo-agente" class="flex items-center gap-2 px-4 py-2 rounded-lg text-white text-sm font-semibold transition-colors" style="background: var(--azul-egeo);"
+          onmouseover="this.style.background='var(--azul-egeo-dark)'" onmouseout="this.style.background='var(--azul-egeo)'">
+          <span class="material-symbols-outlined text-[18px]">person_add</span> Nuevo agente
+        </button>
+      </header>
+
+      <div id="agentes-grid" class="flex-1 overflow-y-auto custom-scroll p-4 grid grid-cols-1 gap-4 content-start" style="grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));"></div>
+    </section>
+
+    <!-- PANEL ANALYTICS -->
+    <section id="panel-analytics" class="hidden flex-1 flex flex-col min-w-0 overflow-hidden" style="background: var(--surface-bg);">
+      <header class="h-[72px] shrink-0 px-6 flex items-center justify-between border-b bg-white" style="border-color: var(--border-soft);">
+        <h2 class="font-bold text-lg">Analytics</h2>
+        <div class="flex gap-2">
+          <button data-periodo="hoy" class="analytics-periodo-btn px-4 py-1.5 rounded-full text-sm font-medium border" style="border-color: var(--border-soft); color: var(--texto-secundario);">Hoy</button>
+          <button data-periodo="semana" class="analytics-periodo-btn px-4 py-1.5 rounded-full text-sm font-medium border" style="border-color: var(--border-soft); color: var(--texto-secundario);">Semana</button>
+          <button data-periodo="mes" class="analytics-periodo-btn px-4 py-1.5 rounded-full text-sm font-medium border" style="background: var(--azul-egeo); border-color: transparent; color: white;">Mes</button>
+        </div>
+      </header>
+      <div id="analytics-content" class="flex-1 overflow-y-auto custom-scroll p-4 flex flex-col gap-6"></div>
+    </section>
+
+    <!-- PANEL CONFIGURACIÓN -->
+    <section id="panel-config" class="hidden flex-1 flex flex-col min-w-0 overflow-hidden" style="background: var(--surface-bg);">
+      <header class="h-[72px] shrink-0 px-6 flex items-center border-b bg-white" style="border-color: var(--border-soft);">
+        <h2 class="font-bold text-lg">Configuración</h2>
+      </header>
+      <div class="p-6 flex flex-col gap-6 max-w-lg">
+        <div class="bg-white rounded-xl p-5 border" style="border-color: var(--border-soft);">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="font-semibold">Etiquetas de chats</h3>
+            <button id="btn-nueva-etiqueta" class="text-sm px-3 py-1.5 rounded-lg text-white font-medium" style="background: var(--azul-egeo);">+ Nueva</button>
+          </div>
+          <div id="form-nueva-etiqueta" class="hidden bg-gray-50 rounded-xl p-4 mb-4">
+            <div class="flex gap-3 items-end flex-wrap">
+              <div>
+                <label class="text-xs font-medium block mb-1">Nombre</label>
+                <input id="nueva-etiqueta-nombre" type="text" class="border rounded-lg px-3 py-2 text-sm" placeholder="Pedidos Nuevos">
+              </div>
+              <div>
+                <label class="text-xs font-medium block mb-1">Color</label>
+                <input id="nueva-etiqueta-color" type="color" value="#004a7c" class="h-10 w-12 rounded cursor-pointer border">
+              </div>
+              <div>
+                <label class="text-xs font-medium block mb-1">Orden</label>
+                <input id="nueva-etiqueta-orden" type="number" value="0" min="0" class="border rounded-lg px-3 py-2 text-sm w-20">
+              </div>
+              <button onclick="crearEtiqueta()" class="px-4 py-2 rounded-lg text-sm font-medium text-white" style="background:var(--azul-egeo)">Crear</button>
+              <button onclick="document.getElementById('form-nueva-etiqueta').classList.add('hidden')" class="px-4 py-2 rounded-lg text-sm font-medium" style="background:var(--surface-mid)">Cancelar</button>
+            </div>
+          </div>
+          <div id="etiquetas-lista" class="flex flex-col gap-2"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODAL AGENTE -->
+    <div id="modal-agente" class="hidden fixed inset-0 z-50 flex items-center justify-center" style="background: rgba(0,0,0,0.4);">
+      <div class="bg-white rounded-xl p-6 w-full max-w-sm shadow-xl">
+        <h3 id="modal-agente-titulo" class="font-bold text-base mb-4">Nuevo agente</h3>
+        <input type="hidden" id="agente-edit-id" />
+        <div class="flex flex-col gap-3">
+          <input id="agente-nombre" type="text" placeholder="Nombre completo *"
+            class="border rounded-lg px-3 py-2 text-sm outline-none" style="border-color: var(--border-soft);"
+            onfocus="this.style.borderColor='var(--azul-egeo)'" onblur="this.style.borderColor='var(--border-soft)'" />
+          <input id="agente-email" type="email" placeholder="Email (opcional)"
+            class="border rounded-lg px-3 py-2 text-sm outline-none" style="border-color: var(--border-soft);"
+            onfocus="this.style.borderColor='var(--azul-egeo)'" onblur="this.style.borderColor='var(--border-soft)'" />
+          <select id="agente-rol" class="border rounded-lg px-3 py-2 text-sm outline-none" style="border-color: var(--border-soft);">
+            <option value="agente">Agente</option>
+            <option value="supervisor">Supervisor</option>
+            <option value="admin">Admin</option>
+          </select>
+          <label class="flex items-center gap-2 text-sm cursor-pointer select-none">
+            <input type="checkbox" id="agente-activo" checked class="w-4 h-4 accent-[var(--azul-egeo)]" />
+            Agente activo
+          </label>
+        </div>
+        <div id="modal-agente-acciones" class="flex gap-2 mt-5">
+          <button id="btn-eliminar-agente" class="hidden px-4 py-2 rounded-lg text-sm font-semibold border transition-colors"
+            style="border-color: var(--rojo-critico); color: var(--rojo-critico);">Eliminar</button>
+          <div class="flex gap-2 ml-auto">
+            <button id="btn-cancelar-agente" class="px-4 py-2 rounded-lg text-sm transition-colors" style="color: var(--texto-secundario);">Cancelar</button>
+            <button id="btn-guardar-agente" class="px-4 py-2 rounded-lg text-sm text-white font-semibold transition-colors" style="background: var(--azul-egeo);"
+              onmouseover="this.style.background='var(--azul-egeo-dark)'" onmouseout="this.style.background='var(--azul-egeo)'">Guardar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL CAMPAÑAS (flota sobre cualquier vista) -->
+    <div id="modal-campana" class="hidden fixed inset-0 z-50 flex items-center justify-center" style="background: rgba(0,0,0,0.4);">
+      <div class="bg-white rounded-xl p-6 w-full max-w-lg shadow-xl max-h-[90vh] flex flex-col">
+        <h3 class="font-bold text-base mb-4">Campaña de remarketing</h3>
+        <div class="flex flex-col gap-3 overflow-y-auto flex-1 custom-scroll">
+          <input id="campana-nombre" type="text" placeholder="Nombre de la campaña"
+            class="border rounded-lg px-3 py-2 text-sm outline-none" style="border-color: var(--border-soft);"
+            onfocus="this.style.borderColor='var(--azul-egeo)'" onblur="this.style.borderColor='var(--border-soft)'" />
+          <select id="campana-plantilla" class="border rounded-lg px-3 py-2 text-sm outline-none" style="border-color: var(--border-soft);">
+            <option value="">Seleccionar plantilla HSM...</option>
+          </select>
+          <div id="campana-preview" class="hidden p-3 rounded-lg text-sm" style="background: var(--celeste-claro); color: var(--azul-egeo);"></div>
+          <div>
+            <div class="text-sm font-semibold mb-2">Destinatarios</div>
+            <label class="flex items-center gap-2 text-sm mb-2 cursor-pointer">
+              <input type="checkbox" id="campana-usar-existentes" checked class="accent-[var(--azul-egeo)]" />
+              Contactos existentes en la bandeja
+            </label>
+            <label class="flex items-center gap-2 text-sm cursor-pointer">
+              <input type="checkbox" id="campana-usar-csv" class="accent-[var(--azul-egeo)]" />
+              Subir CSV (columnas: telefono, nombre)
+            </label>
+            <input id="campana-csv" type="file" accept=".csv" class="hidden mt-2 text-sm" />
+            <div id="campana-csv-info" class="hidden text-xs mt-1" style="color: var(--texto-secundario);"></div>
+          </div>
+        </div>
+        <div class="flex gap-2 mt-4 justify-between items-center shrink-0">
+          <span id="campana-total-info" class="text-sm" style="color: var(--texto-secundario);"></span>
+          <div class="flex gap-2">
+            <button id="btn-cancelar-campana" class="px-4 py-2 rounded-lg text-sm transition-colors"
+              style="color: var(--texto-secundario);"
+              onmouseover="this.style.background='var(--surface-mid)'" onmouseout="this.style.background='transparent'">Cancelar</button>
+            <button id="btn-enviar-campana" class="px-4 py-2 rounded-lg text-sm text-white font-semibold transition-colors"
+              style="background: var(--azul-egeo);"
+              onmouseover="this.style.background='var(--azul-egeo-dark)'" onmouseout="this.style.background='var(--azul-egeo)'">Enviar campaña</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const API = ''; // Same origin on Vercel; use 'http://localhost:3000' locally
+
+    const PLANTILLAS_HSM = [
+      { nombre: "Confirmación de pedido", nombre_meta: "confirmacion_pedido", texto: "Hola {{nombre}}, tu pedido de {{cantidad}} bidón(es) fue confirmado. Llegará entre {{hora_inicio}} y {{hora_fin}}. Sierra Azul 💧" },
+      { nombre: "Recordatorio de recarga", nombre_meta: "recordatorio_recarga", texto: "Hola {{nombre}}, notamos que hace {{dias}} días no realizas una recarga. ¿Necesitas agua ozonizada? Escríbenos al 959 349 049." },
+      { nombre: "Seguimiento post-entrega", nombre_meta: "seguimiento_post_entrega", texto: "Hola {{nombre}}, ¿llegó bien tu pedido de Sierra Azul? Tu satisfacción es importante para nosotros." },
+      { nombre: "Oferta primer bidón", nombre_meta: "oferta_primer_bidon", texto: "Hola {{nombre}}, te ofrecemos tu primer bidón de agua ozonizada Sierra Azul a S/5. Calidad certificada, entrega a domicilio en Huanta." }
+    ];
+
+    let CHATS = [];
+    let ETIQUETAS = ['Todos'];
+    let chatActivoId = null;
+    let filtroActivo = 'Todos';
+    let textoBusqueda = '';
+    let pollingInterval = null;
+    let ultimoMensajeAt = null;
+    let NUMERO_ID = null;
+
+    const $ = (sel) => document.querySelector(sel);
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function getChat(id) {
+      return CHATS.find((c) => c.id === id);
+    }
+
+    function getWindowStyle(minutosRestantes) {
+      if (minutosRestantes <= 0) return { texto: "Ventana cerrada", bg: "#fee2e2", color: "#b91c1c" };
+      if (minutosRestantes <= 60) return { texto: minutosRestantes + "min restantes", bg: "#fee2e2", color: "#b91c1c" };
+      if (minutosRestantes <= 360) return { texto: Math.floor(minutosRestantes / 60) + "h restantes", bg: "#fef3c7", color: "#b45309" };
+      return { texto: Math.floor(minutosRestantes / 60) + "h restantes", bg: "#dcfce7", color: "#15803d" };
+    }
+
+    function horaActual() {
+      const d = new Date();
+      let h = d.getHours();
+      const m = String(d.getMinutes()).padStart(2, "0");
+      const ampm = h >= 12 ? "PM" : "AM";
+      h = h % 12;
+      if (h === 0) h = 12;
+      return h + ":" + m + " " + ampm;
+    }
+
+    function formatHora(isoStr) {
+      const d = new Date(isoStr);
+      const ahora = new Date();
+      const diff = ahora - d;
+      if (diff < 86400000 && ahora.getDate() === d.getDate()) {
+        return d.toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' });
+      }
+      if (diff < 172800000) return 'Ayer';
+      return d.toLocaleDateString('es-PE', { weekday: 'short' });
+    }
+
+    function calcMinutosRestantes(isoStr) {
+      return Math.max(0, Math.round((new Date(isoStr) - new Date()) / 60000));
+    }
+
+    function fechaSeparador(chat) {
+      const h = chat.hora;
+      if (h === "Ayer") return "Ayer";
+      if (h === "Lun") return "Lunes";
+      if (h === "Dom") return "Domingo";
+      return "Hoy";
+    }
+
+    function actualizarInboxBadge() {
+      const total = CHATS.reduce((acc, c) => acc + (c.noLeidos || 0), 0);
+      $("#inbox-badge").textContent = total;
+    }
+
+    function renderFilterChips() {
+      const cont = $("#filter-chips");
+      cont.innerHTML = "";
+      ETIQUETAS.forEach((tag) => {
+        const activo = tag === filtroActivo;
+        const btn = document.createElement("button");
+        btn.className = "chip shrink-0 text-sm font-medium px-3 py-1.5 rounded-full border whitespace-nowrap";
+        if (activo) {
+          btn.style.background = "var(--azul-egeo)";
+          btn.style.color = "#fff";
+          btn.style.borderColor = "transparent";
+        } else {
+          btn.style.background = "var(--celeste-claro)";
+          btn.style.color = "var(--azul-egeo)";
+          btn.style.borderColor = "var(--celeste-agua)";
+        }
+        btn.textContent = tag;
+        btn.addEventListener("click", () => filtrarPorChip(tag));
+        cont.appendChild(btn);
+      });
+    }
+
+    function renderChatList() {
+      const cont = $("#tiles");
+      cont.innerHTML = "";
+
+      const q = textoBusqueda.trim().toLowerCase();
+      const visibles = CHATS.filter((c) => {
+        if (filtroActivo !== "Todos" && c.tag !== filtroActivo) return false;
+        if (q) {
+          const enNombre = c.nombre.toLowerCase().includes(q);
+          const enMensaje = c.ultimoMensaje.toLowerCase().includes(q);
+          if (!enNombre && !enMensaje) return false;
+        }
+        return true;
+      });
+
+      if (visibles.length === 0) {
+        cont.innerHTML =
+          '<div class="flex flex-col items-center justify-center h-48 gap-2" style="color: var(--texto-placeholder);">' +
+          '<span class="material-symbols-outlined text-4xl">search_off</span>' +
+          '<span class="text-sm">Sin resultados</span></div>';
+        return;
+      }
+
+      visibles.forEach((c) => {
+        const activo = c.id === chatActivoId;
+        const win = getWindowStyle(c.minutosRestantes);
+
+        const tile = document.createElement("div");
+        tile.className = "tile cursor-pointer border-b px-4 py-3";
+        tile.style.borderColor = "var(--border-soft)";
+        tile.style.borderLeft = activo ? "3px solid var(--azul-egeo)" : "3px solid transparent";
+        tile.style.background = activo ? "rgba(0,74,124,0.07)" : "transparent";
+        if (!activo) {
+          tile.addEventListener("mouseover", () => (tile.style.background = "var(--surface-mid)"));
+          tile.addEventListener("mouseout", () => (tile.style.background = "transparent"));
+        }
+
+        const badge =
+          c.noLeidos > 0
+            ? '<span class="shrink-0 text-white text-[10px] font-bold rounded-full px-1.5 py-0.5 min-w-[18px] text-center leading-none" style="background: var(--azul-egeo);">' +
+              c.noLeidos +
+              "</span>"
+            : "";
+
+        tile.innerHTML =
+          '<div class="flex items-center justify-between gap-2 mb-1">' +
+            '<span class="font-bold text-sm truncate" style="color: var(--texto-principal);">' + escapeHtml(c.nombre) + "</span>" +
+            '<span class="shrink-0 text-[11px]" style="color: var(--texto-secundario);">' + escapeHtml(c.hora) + "</span>" +
+          "</div>" +
+          '<div class="flex items-center justify-between gap-2 mb-2">' +
+            '<span class="text-sm truncate" style="color: var(--texto-secundario);">' + escapeHtml(c.ultimoMensaje) + "</span>" +
+            badge +
+          "</div>" +
+          '<div class="flex items-center gap-2">' +
+            '<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded inline-flex items-center gap-1" style="background:' + win.bg + ";color:" + win.color + ';">' +
+              '<span class="material-symbols-outlined text-[12px]">timer</span>' + win.texto +
+            "</span>" +
+            '<span class="text-[10px] font-medium px-1.5 py-0.5 rounded" style="background: ' + (c.tagColor || 'var(--celeste-claro)') + '; color: ' + (c.tagColor ? '#fff' : 'var(--azul-egeo)') + ';">' + escapeHtml(c.tag) + "</span>" +
+          "</div>";
+
+        tile.addEventListener("click", () => seleccionarChat(c.id));
+        cont.appendChild(tile);
+      });
+    }
+
+    function renderChatWindow() {
+      const chat = getChat(chatActivoId);
+      const header = $("#chat-header");
+      const msgs = $("#messages");
+
+      if (!chat) {
+        header.innerHTML = "";
+        msgs.innerHTML =
+          '<div class="flex flex-col items-center justify-center h-full gap-3" style="color: var(--texto-placeholder);">' +
+          '<span class="material-symbols-outlined text-5xl">chat_bubble_outline</span>' +
+          '<span class="text-sm">Selecciona un chat para comenzar</span></div>';
+        return;
+      }
+
+      const iaOn = chat.iaActiva;
+      header.innerHTML =
+        '<div class="flex items-center gap-3 min-w-0">' +
+          '<div class="w-10 h-10 rounded-full flex items-center justify-center font-bold shrink-0" style="background: var(--celeste-claro); color: var(--azul-egeo);">' + escapeHtml(chat.avatar) + "</div>" +
+          '<div class="min-w-0">' +
+            '<div class="font-bold text-[15px] truncate" style="color: var(--texto-principal);">' + escapeHtml(chat.nombre) + "</div>" +
+            '<div class="text-[13px] truncate" style="color: var(--texto-secundario);">' + escapeHtml(chat.telefono) + "</div>" +
+          "</div>" +
+        "</div>" +
+        '<div class="flex items-center gap-3 shrink-0">' +
+          '<button id="ia-toggle" class="flex items-center gap-2 px-3 py-1.5 rounded-full border" style="border-color: var(--border-soft);">' +
+            '<span class="relative inline-block w-8 h-5 rounded-full ia-track" style="background:' + (iaOn ? "var(--verde-vivo)" : "var(--border-soft)") + ';">' +
+              '<span class="ia-knob absolute top-0.5 left-0.5 w-4 h-4 bg-white rounded-full shadow" style="transform: translateX(' + (iaOn ? "12px" : "0") + ');"></span>' +
+            "</span>" +
+            '<span class="text-sm font-medium flex items-center gap-1" style="color:' + (iaOn ? "var(--verde-vivo)" : "var(--texto-secundario)") + ';">' +
+              '<span class="material-symbols-outlined text-[16px] icon-fill">smart_toy</span>' + (iaOn ? "IA Activa" : "IA Pausada") +
+            "</span>" +
+          "</button>" +
+          '<button class="p-2 rounded-full transition-colors" style="color: var(--texto-secundario);" onmouseover="this.style.background=\'var(--surface-mid)\'" onmouseout="this.style.background=\'transparent\'">' +
+            '<span class="material-symbols-outlined">more_vert</span>' +
+          "</button>" +
+        "</div>";
+
+      $("#ia-toggle").addEventListener("click", () => toggleIA(chat.id));
+
+      let html =
+        '<div class="flex justify-center my-1">' +
+        '<span class="text-[11px] px-3 py-1 rounded-full bg-white border" style="border-color: var(--border-soft); color: var(--texto-secundario);">' +
+        fechaSeparador(chat) + "</span></div>";
+
+      chat.mensajes.forEach((m) => {
+        const esAgente = m.de === "agente";
+        if (esAgente) {
+          const iconoIA = chat.iaActiva
+            ? '<span class="material-symbols-outlined text-[14px]">smart_toy</span>'
+            : "";
+          const check = m.leido
+            ? '<span class="material-symbols-outlined text-[14px]" style="color: var(--verde-vivo);">done_all</span>'
+            : "";
+          html +=
+            '<div class="self-end max-w-[78%]">' +
+              '<div class="px-3.5 py-2 text-white text-sm" style="background: var(--azul-egeo); border-radius: 16px; border-bottom-right-radius: 4px;">' +
+                '<p class="whitespace-pre-wrap break-words leading-snug">' + escapeHtml(m.texto) + "</p>" +
+                '<div class="flex items-center justify-end gap-1 mt-1" style="color: rgba(255,255,255,0.7);">' +
+                  iconoIA +
+                  '<span class="text-[10px] leading-none">' + escapeHtml(m.hora) + "</span>" +
+                  check +
+                "</div>" +
+              "</div>" +
+            "</div>";
+        } else {
+          html +=
+            '<div class="self-start max-w-[78%]">' +
+              '<div class="px-3.5 py-2 bg-white text-sm border" style="border-color: var(--border-soft); border-radius: 16px; border-bottom-left-radius: 4px; color: var(--texto-principal);">' +
+                '<p class="whitespace-pre-wrap break-words leading-snug">' + escapeHtml(m.texto) + "</p>" +
+                '<div class="flex justify-end mt-1">' +
+                  '<span class="text-[10px] leading-none" style="color: var(--texto-secundario);">' + escapeHtml(m.hora) + "</span>" +
+                "</div>" +
+              "</div>" +
+            "</div>";
+        }
+      });
+
+      msgs.innerHTML = html;
+      msgs.scrollTop = msgs.scrollHeight;
+    }
+
+    async function loadInitialData() {
+      try {
+        const chRes = await fetch(`${API}/api/chats`);
+        if (!chRes.ok) throw new Error('Error cargando chats: ' + chRes.status);
+        const chats = await chRes.json();
+
+        CHATS = chats.map(c => ({
+          id: c.id,
+          contacto_id: c.contacto?.id,
+          nombre: c.contacto?.nombre || '—',
+          telefono: c.contacto?.telefono || '',
+          avatar: c.contacto?.avatar || '??',
+          tag: c.etiqueta?.nombre || '',
+          tagColor: c.etiqueta?.color_hex || null,
+          ultimoMensaje: c.ultimo_mensaje || '',
+          hora: c.ultimo_mensaje_at ? formatHora(c.ultimo_mensaje_at) : '—',
+          noLeidos: c.no_leidos || 0,
+          minutosRestantes: c.ventana_expira_at ? calcMinutosRestantes(c.ventana_expira_at) : 0,
+          iaActiva: c.ia_activa,
+          agente_id: c.agente_id,
+          mensajes: [],
+        }));
+
+        const numeroId = chats[0]?.contacto?.numero_id;
+        if (numeroId) {
+          NUMERO_ID = numeroId;
+          try {
+            const etRes = await fetch(`${API}/api/etiquetas?numero_id=${numeroId}`);
+            if (etRes.ok) {
+              const etData = await etRes.json();
+              ETIQUETAS = ['Todos', ...etData.map(e => e.nombre)];
+            }
+          } catch (e) {
+            console.error('Error cargando etiquetas:', e);
+          }
+        }
+      } catch (e) {
+        console.error('Error cargando chats:', e);
+      }
+    }
+
+    async function seleccionarChat(id) {
+      chatActivoId = id;
+      cerrarPlantillas();
+      ultimoMensajeAt = null;
+
+      if (pollingInterval) {
+        clearInterval(pollingInterval);
+        pollingInterval = null;
+      }
+
+      try {
+        const res = await fetch(`${API}/api/messages?chat_id=${id}`);
+        if (!res.ok) throw new Error('Error cargando mensajes: ' + res.status);
+        const mensajes = await res.json();
+
+        const chat = getChat(id);
+        if (chat) {
+          chat.mensajes = mensajes.map(m => ({
+            de: m.direccion === 'saliente' ? 'agente' : 'cliente',
+            texto: m.texto,
+            hora: formatHora(m.enviado_at),
+            leido: m.leido,
+            ia: m.enviado_por_ia,
+          }));
+          if (mensajes.length > 0) {
+            ultimoMensajeAt = mensajes[mensajes.length - 1].enviado_at;
+          }
+          chat.noLeidos = 0;
+        }
+      } catch (e) {
+        console.error('Error cargando mensajes:', e);
+      }
+
+      // Optimistic: mark no_leidos = 0 in DB (best effort)
+      fetch(`${API}/api/chats`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, no_leidos: 0 }),
+      }).catch(() => {});
+
+      renderChatList();
+      actualizarInboxBadge();
+      renderChatWindow();
+      iniciarPolling(id);
+    }
+
+    function iniciarPolling(chatId) {
+      if (pollingInterval) clearInterval(pollingInterval);
+      pollingInterval = setInterval(async () => {
+        if (!chatId) return;
+        const url = ultimoMensajeAt
+          ? `${API}/api/messages?chat_id=${chatId}&after=${encodeURIComponent(ultimoMensajeAt)}`
+          : `${API}/api/messages?chat_id=${chatId}`;
+        try {
+          const res = await fetch(url);
+          if (!res.ok) return;
+          const nuevos = await res.json();
+          if (nuevos.length > 0) {
+            const chat = getChat(chatId);
+            if (chat) {
+              nuevos.forEach(m => {
+                chat.mensajes.push({
+                  de: m.direccion === 'saliente' ? 'agente' : 'cliente',
+                  texto: m.texto,
+                  hora: formatHora(m.enviado_at),
+                  leido: m.leido,
+                  ia: m.enviado_por_ia,
+                });
+              });
+              ultimoMensajeAt = nuevos[nuevos.length - 1].enviado_at;
+              renderChatWindow();
+            }
+          }
+        } catch (e) {
+          console.error('Error en polling:', e);
+        }
+      }, 3000);
+    }
+
+    function toggleIA(chatId) {
+      const chat = getChat(chatId);
+      if (!chat) return;
+      chat.iaActiva = !chat.iaActiva;
+      renderChatWindow();
+    }
+
+    function filtrarPorChip(tag) {
+      filtroActivo = tag;
+      renderFilterChips();
+      renderChatList();
+    }
+
+    function buscarChats(texto) {
+      textoBusqueda = texto;
+      renderChatList();
+    }
+
+    async function enviarMensaje() {
+      const input = $("#msg-input");
+      const texto = input.value.trim();
+      if (!texto || !chatActivoId) return;
+
+      input.value = "";
+      input.style.height = "auto";
+
+      // Optimistic UI: show message before API confirms
+      const chat = getChat(chatActivoId);
+      if (chat) {
+        chat.mensajes.push({ de: "agente", texto, hora: horaActual(), leido: false });
+        chat.ultimoMensaje = texto;
+        chat.hora = horaActual();
+        renderChatList();
+        renderChatWindow();
+      }
+
+      try {
+        const res = await fetch(`${API}/api/send`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ chat_id: chatActivoId, texto }),
+        });
+        if (!res.ok) {
+          console.error("Error al enviar:", await res.json());
+        } else {
+          const data = await res.json();
+          ultimoMensajeAt = data.message?.enviado_at || new Date().toISOString();
+        }
+      } catch (e) {
+        console.error("Error de red al enviar:", e);
+      }
+
+      input.focus();
+    }
+
+    function renderPlantillas() {
+      const list = $("#hsm-list");
+      list.innerHTML = "";
+      PLANTILLAS_HSM.forEach((p) => {
+        const item = document.createElement("button");
+        item.className = "w-full text-left px-4 py-3 border-b transition-colors";
+        item.style.borderColor = "var(--border-soft)";
+        item.addEventListener("mouseover", () => (item.style.background = "var(--surface-mid)"));
+        item.addEventListener("mouseout", () => (item.style.background = "transparent"));
+        item.innerHTML =
+          '<div class="font-semibold text-sm mb-0.5" style="color: var(--texto-principal);">' + escapeHtml(p.nombre) + "</div>" +
+          '<div class="text-xs line-clamp-2" style="color: var(--texto-secundario);">' + escapeHtml(p.texto) + "</div>";
+        item.addEventListener("click", () => insertarPlantilla(p.texto));
+        list.appendChild(item);
+      });
+    }
+
+    function abrirPlantillas() {
+      $("#hsm-panel").classList.remove("hidden");
+    }
+
+    function cerrarPlantillas() {
+      $("#hsm-panel").classList.add("hidden");
+    }
+
+    function insertarPlantilla(texto) {
+      const input = $("#msg-input");
+      input.value = texto;
+      cerrarPlantillas();
+      input.style.height = "auto";
+      input.style.height = Math.min(input.scrollHeight, 96) + "px";
+      input.focus();
+    }
+
+    // ─── CONFIGURACIÓN ETIQUETAS ─────────────────────────────────────────────
+    async function cargarConfigEtiquetas() {
+      const lista = document.getElementById('etiquetas-lista');
+      if (!lista) return;
+      if (!NUMERO_ID) {
+        lista.innerHTML = '<p class="text-sm" style="color:var(--texto-secundario)">Carga el inbox primero para ver las etiquetas.</p>';
+        return;
+      }
+      try {
+        const res = await fetch(`${API}/api/etiquetas?numero_id=${NUMERO_ID}`);
+        if (!res.ok) return;
+        const etiquetas = await res.json();
+        lista.innerHTML = etiquetas.map(e => `
+          <div class="etiqueta-fila flex flex-col border-b" style="border-color: var(--border-soft);">
+            <div class="flex items-center gap-3 py-2">
+              <span class="w-4 h-4 rounded-full shrink-0" style="background: ${e.color_hex || '#ccc'};"></span>
+              <span class="flex-1 text-sm font-medium">${escapeHtml(e.nombre)}</span>
+              <button class="etiqueta-editar text-xs px-2 py-1 rounded mr-1" data-id="${e.id}" data-nombre="${escapeHtml(e.nombre)}" data-color="${escapeHtml(e.color_hex || '#004a7c')}"
+                style="color: var(--azul-egeo); border: 1px solid var(--celeste-agua);">Editar</button>
+              <button class="etiqueta-eliminar text-xs px-2 py-1 rounded" data-id="${e.id}"
+                style="color: var(--rojo-critico);">Eliminar</button>
+            </div>
+          </div>
+        `).join('') || '<div class="text-sm" style="color: var(--texto-placeholder);">Sin etiquetas</div>';
+
+        lista.querySelectorAll('.etiqueta-editar').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const fila = btn.closest('.etiqueta-fila');
+            if (!fila || fila.querySelector('.etiqueta-edit-form')) return;
+            const editForm = document.createElement('div');
+            editForm.className = 'etiqueta-edit-form flex gap-2 items-end flex-wrap p-3 bg-gray-50 rounded-lg mb-2';
+            editForm.innerHTML = `
+              <div><label class="text-xs font-medium block mb-1">Nombre</label>
+                <input type="text" class="edit-et-nombre border rounded-lg px-3 py-1.5 text-sm" value="${escapeHtml(btn.dataset.nombre)}"></div>
+              <div><label class="text-xs font-medium block mb-1">Color</label>
+                <input type="color" class="edit-et-color h-9 w-10 rounded cursor-pointer border" value="${btn.dataset.color}"></div>
+              <button class="edit-et-guardar px-3 py-1.5 rounded-lg text-sm font-medium text-white" style="background:var(--azul-egeo)">Guardar</button>
+              <button class="edit-et-cancelar px-3 py-1.5 rounded-lg text-sm font-medium" style="background:var(--surface-mid)">Cancelar</button>
+            `;
+            fila.appendChild(editForm);
+            editForm.querySelector('.edit-et-guardar').addEventListener('click', async () => {
+              const nombre = editForm.querySelector('.edit-et-nombre').value.trim();
+              const color_hex = editForm.querySelector('.edit-et-color').value;
+              await fetch(`${API}/api/etiquetas?id=${btn.dataset.id}`, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ nombre, color_hex }),
+              });
+              cargarConfigEtiquetas();
+              loadInitialData().then(() => { renderFilterChips(); renderChatList(); });
+            });
+            editForm.querySelector('.edit-et-cancelar').addEventListener('click', () => editForm.remove());
+          });
+        });
+
+        lista.querySelectorAll('.etiqueta-eliminar').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            if (!confirm('¿Eliminar esta etiqueta?')) return;
+            await fetch(`${API}/api/etiquetas?id=${btn.dataset.id}`, { method: 'DELETE' });
+            cargarConfigEtiquetas();
+            loadInitialData().then(() => { renderFilterChips(); renderChatList(); });
+          });
+        });
+      } catch (e) {
+        console.error('Error cargando etiquetas config:', e);
+      }
+    }
+
+    async function crearEtiqueta() {
+      const nombre = document.getElementById('nueva-etiqueta-nombre').value.trim();
+      const color_hex = document.getElementById('nueva-etiqueta-color').value;
+      const orden = parseInt(document.getElementById('nueva-etiqueta-orden').value) || 0;
+      if (!nombre) return;
+      if (!NUMERO_ID) { alert('No hay número configurado'); return; }
+      try {
+        const res = await fetch(`${API}/api/etiquetas`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ numero_id: NUMERO_ID, nombre, color_hex, orden }),
+        });
+        if (res.ok) {
+          document.getElementById('form-nueva-etiqueta').classList.add('hidden');
+          await cargarConfigEtiquetas();
+          loadInitialData().then(() => { renderFilterChips(); renderChatList(); });
+        }
+      } catch (e) {
+        console.error('Error creando etiqueta:', e);
+      }
+    }
+
+    function initConfigEtiquetas() {
+      const btnNueva = document.getElementById('btn-nueva-etiqueta');
+      if (!btnNueva) return;
+      btnNueva.addEventListener('click', () => {
+        document.getElementById('nueva-etiqueta-nombre').value = '';
+        document.getElementById('nueva-etiqueta-color').value = '#004a7c';
+        document.getElementById('nueva-etiqueta-orden').value = '0';
+        document.getElementById('form-nueva-etiqueta').classList.remove('hidden');
+        document.getElementById('nueva-etiqueta-nombre').focus();
+      });
+    }
+
+    // ─── MODAL CAMPAÑAS ───────────────────────────────────────────────────────
+    function abrirModalCampana() {
+      document.getElementById('modal-campana').classList.remove('hidden');
+      // Reset form
+      document.getElementById('campana-nombre').value = '';
+      document.getElementById('campana-plantilla').value = '';
+      document.getElementById('campana-preview').classList.add('hidden');
+      document.getElementById('campana-csv').value = '';
+      document.getElementById('campana-csv-info').classList.add('hidden');
+      document.getElementById('campana-csv').classList.add('hidden');
+      document.getElementById('campana-usar-csv').checked = false;
+      document.getElementById('campana-usar-existentes').checked = true;
+      actualizarTotalCampana();
+    }
+
+    let csvDestinatarios = [];
+
+    function actualizarTotalCampana() {
+      let total = 0;
+      const usarExistentes = document.getElementById('campana-usar-existentes');
+      const usarCsv = document.getElementById('campana-usar-csv');
+      if (usarExistentes && usarExistentes.checked) total += CHATS.length;
+      if (usarCsv && usarCsv.checked) total += csvDestinatarios.length;
+      const info = document.getElementById('campana-total-info');
+      if (info) info.textContent = total > 0 ? `~${total} destinatarios` : '';
+    }
+
+    function initCampanas() {
+      // Rellenar selector de plantillas
+      const sel = document.getElementById('campana-plantilla');
+      if (!sel) return;
+      // Clear previous options (except first placeholder)
+      while (sel.options.length > 1) sel.remove(1);
+      PLANTILLAS_HSM.forEach(p => {
+        const opt = document.createElement('option');
+        opt.value = p.nombre_meta || p.nombre;
+        opt.textContent = p.nombre;
+        opt.dataset.preview = p.texto_preview || p.texto || '';
+        sel.appendChild(opt);
+      });
+
+      sel.addEventListener('change', () => {
+        const opt = sel.options[sel.selectedIndex];
+        const preview = document.getElementById('campana-preview');
+        if (opt && opt.dataset.preview) {
+          preview.textContent = opt.dataset.preview;
+          preview.classList.remove('hidden');
+        } else {
+          preview.classList.add('hidden');
+        }
+        actualizarTotalCampana();
+      });
+
+      document.getElementById('campana-usar-csv').addEventListener('change', e => {
+        if (e.target.checked) document.getElementById('campana-csv').classList.remove('hidden');
+        else {
+          document.getElementById('campana-csv').classList.add('hidden');
+          document.getElementById('campana-csv-info').classList.add('hidden');
+        }
+        actualizarTotalCampana();
+      });
+
+      document.getElementById('campana-csv').addEventListener('change', async e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const text = await file.text();
+        const lines = text.trim().split('\n').slice(1); // skip header
+        csvDestinatarios = lines.map(l => {
+          const [telefono, nombre] = l.split(',').map(s => s.trim().replace(/"/g, ''));
+          return { telefono, nombre: nombre || telefono };
+        }).filter(d => d.telefono);
+        const info = document.getElementById('campana-csv-info');
+        info.textContent = `${csvDestinatarios.length} contactos del CSV`;
+        info.classList.remove('hidden');
+        actualizarTotalCampana();
+      });
+
+      document.getElementById('campana-usar-existentes').addEventListener('change', actualizarTotalCampana);
+
+      document.getElementById('btn-cancelar-campana').addEventListener('click', () => {
+        document.getElementById('modal-campana').classList.add('hidden');
+      });
+
+      document.getElementById('modal-campana').addEventListener('click', e => {
+        if (e.target === document.getElementById('modal-campana')) {
+          document.getElementById('modal-campana').classList.add('hidden');
+        }
+      });
+
+      document.getElementById('btn-enviar-campana').addEventListener('click', async () => {
+        const nombre = document.getElementById('campana-nombre').value.trim();
+        const plantilla = document.getElementById('campana-plantilla').value;
+        if (!nombre || !plantilla) { alert('Completa el nombre y selecciona una plantilla'); return; }
+        if (!NUMERO_ID) { alert('No hay número configurado. Carga el inbox primero.'); return; }
+
+        const contactosSeleccionados = document.getElementById('campana-usar-existentes').checked
+          ? CHATS.map(c => ({ telefono: c.telefono, nombre: c.nombre }))
+          : [];
+        const csvPart = document.getElementById('campana-usar-csv').checked ? csvDestinatarios : [];
+        const combined = [...contactosSeleccionados, ...csvPart];
+        const destinatarios = [...new Map(combined.map(d => [d.telefono, d])).values()];
+
+        if (destinatarios.length === 0) { alert('Selecciona al menos un grupo de destinatarios'); return; }
+
+        const btnEnviar = document.getElementById('btn-enviar-campana');
+        btnEnviar.textContent = 'Enviando...';
+        btnEnviar.disabled = true;
+
+        try {
+          const res = await fetch(`${API}/api/campaign`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              numero_id: NUMERO_ID,
+              nombre,
+              plantilla_nombre: plantilla,
+              plantilla_params: null,
+              destinatarios,
+            }),
+          });
+          const data = await res.json();
+          document.getElementById('modal-campana').classList.add('hidden');
+          if (res.ok) {
+            mostrarToast(`Campaña "${nombre}" encolada con ${data.total ?? destinatarios.length} destinatarios.`);
+          } else {
+            alert('Error al crear campaña: ' + (data.error || res.status));
+          }
+        } catch (e) {
+          console.error('Error enviando campaña:', e);
+          alert('Error de red al enviar la campaña');
+        } finally {
+          btnEnviar.textContent = 'Enviar campaña';
+          btnEnviar.disabled = false;
+        }
+      });
+    }
+
+    function mostrarToast(mensaje) {
+      const toast = document.createElement('div');
+      toast.className = 'fixed bottom-6 left-1/2 -translate-x-1/2 px-5 py-3 rounded-xl text-white text-sm font-medium shadow-lg z-50';
+      toast.style.background = 'var(--azul-egeo)';
+      toast.textContent = mensaje;
+      document.body.appendChild(toast);
+      setTimeout(() => { toast.style.transition = 'opacity 0.4s'; toast.style.opacity = '0'; }, 2800);
+      setTimeout(() => toast.remove(), 3200);
+    }
+
+    async function init() {
+      navegarA('inbox');
+      await loadInitialData();
+      renderFilterChips();
+      renderChatList();
+      actualizarInboxBadge();
+
+      if (CHATS.length > 0) {
+        await seleccionarChat(CHATS[0].id);
+      } else {
+        renderChatWindow();
+      }
+
+      renderPlantillas();
+      initPedidos();
+      initAgentes();
+      initAnalytics();
+      initCampanas();
+      initConfigEtiquetas();
+
+      $("#search-input").addEventListener("input", (e) => buscarChats(e.target.value));
+
+      const input = $("#msg-input");
+      input.addEventListener("input", () => {
+        input.style.height = "auto";
+        input.style.height = Math.min(input.scrollHeight, 96) + "px";
+      });
+      input.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && !e.shiftKey) {
+          e.preventDefault();
+          enviarMensaje();
+        }
+      });
+
+      $("#btn-send").addEventListener("click", enviarMensaje);
+
+      $("#btn-hsm").addEventListener("click", (e) => {
+        e.stopPropagation();
+        const oculto = $("#hsm-panel").classList.contains("hidden");
+        if (oculto) abrirPlantillas();
+        else cerrarPlantillas();
+      });
+
+      document.addEventListener("click", (e) => {
+        const panel = $("#hsm-panel");
+        const btn = $("#btn-hsm");
+        if (!panel.contains(e.target) && !btn.contains(e.target)) cerrarPlantillas();
+      });
+    }
+
+    // ─── NAVEGACIÓN ENTRE VISTAS ─────────────────────────────────────────────
+    function navegarA(seccion) {
+      // Ocultar todas las vistas
+      ['chat-list', 'chat-window', 'panel-pedidos', 'panel-agentes', 'panel-analytics', 'panel-config'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      });
+
+      // Detener polling si salimos del inbox
+      if (seccion !== 'inbox' && pollingInterval) {
+        clearInterval(pollingInterval);
+        pollingInterval = null;
+      }
+
+      // Mostrar la vista seleccionada
+      if (seccion === 'inbox') {
+        document.getElementById('chat-list').classList.remove('hidden');
+        document.getElementById('chat-window').classList.remove('hidden');
+      } else if (seccion === 'pedidos') {
+        document.getElementById('panel-pedidos').classList.remove('hidden');
+        cargarPedidos();
+      } else if (seccion === 'agentes') {
+        document.getElementById('panel-agentes').classList.remove('hidden');
+        cargarAgentes();
+      } else if (seccion === 'analytics') {
+        document.getElementById('panel-analytics').classList.remove('hidden');
+        cargarAnalytics();
+      } else if (seccion === 'config') {
+        document.getElementById('panel-config').classList.remove('hidden');
+        cargarConfigEtiquetas();
+      }
+
+      // Actualizar nav item activo
+      document.querySelectorAll('.nav-item[data-nav]').forEach(el => el.classList.remove('active'));
+      const activeItem = document.querySelector(`.nav-item[data-nav="${seccion}"]`);
+      if (activeItem) activeItem.classList.add('active');
+    }
+
+    // ─── PEDIDOS ─────────────────────────────────────────────────────────────
+    const ESTADO_PEDIDO = {
+      pendiente: { label: 'Pendiente', bg: '#fef3c7', color: '#b45309' },
+      en_ruta:   { label: 'En ruta',   bg: '#dbeafe', color: '#1d4ed8' },
+      entregado: { label: 'Entregado', bg: '#dcfce7', color: '#15803d' },
+      cancelado: { label: 'Cancelado', bg: '#fee2e2', color: '#b91c1c' },
+    };
+
+    let pedidoClienteSeleccionado = null;
+
+    async function cargarPedidos() {
+      const estado = $('#pedidos-filtro-estado').value;
+      const periodo = $('#pedidos-filtro-periodo').value;
+      const params = new URLSearchParams();
+      if (estado !== 'todos') params.set('estado', estado);
+      if (periodo) params.set('periodo', periodo);
+
+      try {
+        const res = await fetch(`${API}/api/pedidos?${params}`);
+        if (!res.ok) return;
+        const pedidos = await res.json();
+
+        // Render stats cards
+        const conteo = { pendiente: 0, en_ruta: 0, entregado: 0, cancelado: 0 };
+        pedidos.forEach(p => { if (conteo[p.estado] !== undefined) conteo[p.estado]++; });
+        $('#pedidos-stats').innerHTML = Object.entries(ESTADO_PEDIDO).map(([key, s]) =>
+          `<div class="bg-white rounded-xl p-4 border" style="border-color: var(--border-soft);">
+            <div class="text-2xl font-bold" style="color: ${s.color};">${conteo[key]}</div>
+            <div class="text-xs mt-1" style="color: var(--texto-secundario);">${s.label}</div>
+          </div>`
+        ).join('');
+
+        // Render tabla
+        const tbody = $('#pedidos-tbody');
+        if (pedidos.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="6" class="text-center py-8" style="color: var(--texto-placeholder);">Sin pedidos para este período</td></tr>';
+          return;
+        }
+        tbody.innerHTML = pedidos.map(p => {
+          const s = ESTADO_PEDIDO[p.estado] || ESTADO_PEDIDO.pendiente;
+          const options = Object.entries(ESTADO_PEDIDO)
+            .map(([k, v]) => `<option value="${k}" ${k === p.estado ? 'selected' : ''}>${v.label}</option>`)
+            .join('');
+          return `<tr class="border-b hover:bg-gray-50 transition-colors" style="border-color: var(--border-soft);">
+            <td class="py-3 px-2 font-medium">${escapeHtml(p.contacto?.nombre || '—')}</td>
+            <td class="py-3 px-2">${p.cantidad}</td>
+            <td class="py-3 px-2 text-sm" style="color: var(--texto-secundario);">${escapeHtml(p.direccion || '—')}</td>
+            <td class="py-3 px-2">
+              <select data-pedido-id="${p.id}" class="pedido-estado-select text-xs rounded px-2 py-1 font-semibold border-0 outline-none cursor-pointer"
+                style="background: ${s.bg}; color: ${s.color};">${options}</select>
+            </td>
+            <td class="py-3 px-2 text-sm">${p.total_soles ? 'S/. ' + Number(p.total_soles).toFixed(2) : '—'}</td>
+            <td class="py-3 px-2">
+              ${p.chat_id ? `<button data-chat-id="${p.chat_id}" class="pedido-ir-chat p-1 rounded hover:bg-gray-100 transition-colors" title="Ver chat">
+                <span class="material-symbols-outlined text-[18px]" style="color: var(--azul-egeo);">chat</span>
+              </button>` : ''}
+            </td>
+          </tr>`;
+        }).join('');
+
+        // Event listeners para cambio de estado
+        tbody.querySelectorAll('.pedido-estado-select').forEach(sel => {
+          sel.addEventListener('change', async () => {
+            const nuevoEstado = sel.value;
+            const nuevoEstiloData = ESTADO_PEDIDO[nuevoEstado] || ESTADO_PEDIDO.pendiente;
+            sel.style.background = nuevoEstiloData.bg;
+            sel.style.color = nuevoEstiloData.color;
+            try {
+              await fetch(`${API}/api/pedidos?id=${sel.dataset.pedidoId}`, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ estado: nuevoEstado }),
+              });
+              await cargarPedidos();
+            } catch (e) {
+              console.error('Error cambiando estado:', e);
+            }
+          });
+        });
+
+        // Ir al chat del pedido
+        tbody.querySelectorAll('.pedido-ir-chat').forEach(btn => {
+          btn.addEventListener('click', () => {
+            navegarA('inbox');
+            seleccionarChat(btn.dataset.chatId);
+          });
+        });
+      } catch (e) {
+        console.error('Error cargando pedidos:', e);
+      }
+    }
+
+    function initPedidos() {
+      $('#pedidos-filtro-estado').addEventListener('change', cargarPedidos);
+      $('#pedidos-filtro-periodo').addEventListener('change', cargarPedidos);
+
+      $('#btn-nuevo-pedido').addEventListener('click', () => {
+        pedidoClienteSeleccionado = null;
+        $('#pedido-buscar-cliente').value = '';
+        $('#pedido-cantidad').value = '1';
+        $('#pedido-direccion').value = '';
+        $('#pedido-total').value = '';
+        $('#pedido-notas').value = '';
+        $('#pedido-cliente-resultado').classList.add('hidden');
+        $('#modal-pedido').classList.remove('hidden');
+      });
+
+      $('#btn-cancelar-pedido').addEventListener('click', () => {
+        $('#modal-pedido').classList.add('hidden');
+      });
+
+      // Click fuera del modal lo cierra
+      $('#modal-pedido').addEventListener('click', e => {
+        if (e.target === $('#modal-pedido')) $('#modal-pedido').classList.add('hidden');
+      });
+
+      // Buscar cliente en el modal
+      $('#pedido-buscar-cliente').addEventListener('input', async e => {
+        const q = e.target.value.trim().toLowerCase();
+        const div = $('#pedido-cliente-resultado');
+        if (q.length < 2) { div.classList.add('hidden'); return; }
+        const coincidencias = CHATS.filter(c =>
+          c.nombre.toLowerCase().includes(q) || (c.telefono && c.telefono.includes(q))
+        ).slice(0, 6);
+        if (coincidencias.length === 0) { div.classList.add('hidden'); return; }
+        div.classList.remove('hidden');
+        div.innerHTML = coincidencias.map(c =>
+          `<button class="pedido-cliente-opcion w-full text-left px-3 py-2 text-sm hover:bg-gray-50 transition-colors"
+            data-contacto-id="${escapeHtml(c.contacto_id)}" data-nombre="${escapeHtml(c.nombre)}">
+            <span class="font-medium">${escapeHtml(c.nombre)}</span>
+            <span class="ml-2 text-xs" style="color: var(--texto-secundario);">${escapeHtml(c.telefono || '')}</span>
+          </button>`
+        ).join('');
+        div.querySelectorAll('.pedido-cliente-opcion').forEach(btn => {
+          btn.addEventListener('click', () => {
+            pedidoClienteSeleccionado = btn.dataset.contactoId;
+            $('#pedido-buscar-cliente').value = btn.dataset.nombre;
+            div.classList.add('hidden');
+          });
+        });
+      });
+
+      $('#btn-guardar-pedido').addEventListener('click', async () => {
+        // Intentar encontrar contacto_id desde CHATS si no fue seleccionado del dropdown
+        if (!pedidoClienteSeleccionado) {
+          const nombre = $('#pedido-buscar-cliente').value.trim();
+          const match = CHATS.find(c => c.nombre.toLowerCase() === nombre.toLowerCase());
+          if (match) pedidoClienteSeleccionado = match.contacto_id;
+        }
+        if (!pedidoClienteSeleccionado) { alert('Selecciona un cliente de la lista'); return; }
+
+        const body = {
+          contacto_id: pedidoClienteSeleccionado,
+          cantidad: parseInt($('#pedido-cantidad').value) || 1,
+          direccion: $('#pedido-direccion').value.trim() || null,
+          total_soles: parseFloat($('#pedido-total').value) || null,
+          notas: $('#pedido-notas').value.trim() || null,
+        };
+        try {
+          const res = await fetch(`${API}/api/pedidos`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body),
+          });
+          if (res.ok) {
+            $('#modal-pedido').classList.add('hidden');
+            await cargarPedidos();
+          } else {
+            const err = await res.json().catch(() => ({}));
+            alert('Error guardando pedido: ' + (err.error || res.status));
+          }
+        } catch (e) {
+          console.error('Error creando pedido:', e);
+          alert('Error de red al guardar el pedido');
+        }
+      });
+    }
+
+    // ─── AGENTES ──────────────────────────────────────────────────────────────
+    let agentesData = [];
+
+    const AVATAR_COLORS = [
+      { bg: 'var(--celeste-claro)',  color: 'var(--azul-egeo)' },
+      { bg: '#fef3c7',               color: '#b45309' },
+      { bg: '#dcfce7',               color: '#15803d' },
+      { bg: '#fce7f3',               color: '#be185d' },
+      { bg: '#ede9fe',               color: '#6d28d9' },
+      { bg: '#fee2e2',               color: '#b91c1c' },
+    ];
+
+    function agenteInitials(nombre) {
+      const parts = (nombre || '').trim().split(/\s+/).filter(Boolean);
+      if (parts.length === 0) return '??';
+      if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+      return (parts[0][0] + parts[1][0]).toUpperCase();
+    }
+
+    function agenteAvatarColor(nombre) {
+      let hash = 0;
+      for (let i = 0; i < (nombre || '').length; i++) hash = (hash * 31 + nombre.charCodeAt(i)) >>> 0;
+      return AVATAR_COLORS[hash % AVATAR_COLORS.length];
+    }
+
+    const ROL_BADGE = {
+      admin:      { bg: 'var(--azul-egeo)',        color: '#fff' },
+      supervisor: { bg: 'var(--amarillo-urgente)',  color: '#fff' },
+      agente:     { bg: 'var(--surface-mid)',       color: 'var(--texto-secundario)' },
+    };
+
+    async function cargarAgentes() {
+      try {
+        const res = await fetch(`${API}/api/agentes?incluir_stats=true`);
+        if (!res.ok) return;
+        agentesData = await res.json();
+        renderAgentes();
+      } catch (e) {
+        console.error('Error cargando agentes:', e);
+      }
+    }
+
+    function renderAgentes() {
+      const grid = document.getElementById('agentes-grid');
+      if (agentesData.length === 0) {
+        grid.innerHTML = `<div class="col-span-full flex flex-col items-center justify-center py-16 gap-3" style="color: var(--texto-placeholder);">
+          <span class="material-symbols-outlined text-5xl">group_off</span>
+          <span class="text-sm">Sin agentes registrados</span>
+        </div>`;
+        return;
+      }
+
+      grid.innerHTML = agentesData.map(a => {
+        const initials = agenteInitials(a.nombre);
+        const avatarColor = agenteAvatarColor(a.nombre);
+        const rolStyle = ROL_BADGE[a.rol] || ROL_BADGE.agente;
+        const statsHtml = (a.chats_atendidos !== undefined || a.mensajes_enviados !== undefined) ? `
+          <div class="flex gap-4 pt-2 border-t text-xs" style="border-color: var(--border-soft); color: var(--texto-secundario);">
+            <div class="flex flex-col items-center gap-0.5">
+              <span class="font-bold text-sm" style="color: var(--texto-principal);">${a.chats_atendidos ?? 0}</span>
+              <span>Chats</span>
+            </div>
+            <div class="flex flex-col items-center gap-0.5">
+              <span class="font-bold text-sm" style="color: var(--texto-principal);">${a.mensajes_enviados ?? 0}</span>
+              <span>Mensajes</span>
+            </div>
+          </div>` : '';
+
+        return `<div class="bg-white rounded-2xl border shadow-sm p-4 flex flex-col gap-3 hover:shadow-md transition-shadow" style="border-color: var(--border-soft);">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full flex items-center justify-center font-semibold text-sm shrink-0"
+              style="background: ${avatarColor.bg}; color: ${avatarColor.color};">${escapeHtml(initials)}</div>
+            <div class="min-w-0 flex-1">
+              <div class="font-semibold text-sm truncate" style="color: var(--texto-principal);">${escapeHtml(a.nombre)}</div>
+              <div class="text-xs truncate" style="color: var(--texto-secundario);">${escapeHtml(a.email || '—')}</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded" style="background: ${rolStyle.bg}; color: ${rolStyle.color};">${escapeHtml(a.rol)}</span>
+            <button class="agente-toggle-activo ml-auto flex items-center gap-1.5 text-xs font-medium px-2 py-1 rounded-full border transition-colors"
+              data-agente-id="${a.id}" data-activo="${a.activo}"
+              style="border-color: ${a.activo ? 'var(--verde-vivo)' : 'var(--border-soft)'}; color: ${a.activo ? 'var(--verde-vivo)' : 'var(--texto-secundario)'}; background: ${a.activo ? '#f0fdf4' : 'transparent'};">
+              <span class="w-1.5 h-1.5 rounded-full inline-block" style="background: ${a.activo ? 'var(--verde-vivo)' : 'var(--border-soft)'}"></span>
+              ${a.activo ? 'Activo' : 'Inactivo'}
+            </button>
+          </div>
+          ${statsHtml}
+          <button class="agente-editar w-full text-sm py-1.5 rounded-lg border font-medium transition-colors"
+            style="border-color: var(--border-soft); color: var(--texto-secundario);"
+            data-agente="${escapeHtml(JSON.stringify(a))}"
+            onmouseover="this.style.background='var(--surface-mid)'" onmouseout="this.style.background='transparent'">Editar</button>
+        </div>`;
+      }).join('');
+
+      // Toggle activo
+      grid.querySelectorAll('.agente-toggle-activo').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const id = btn.dataset.agenteId;
+          const currentActivo = btn.dataset.activo === 'true';
+          const nuevoActivo = !currentActivo;
+          // Optimistic UI
+          btn.dataset.activo = String(nuevoActivo);
+          btn.style.borderColor = nuevoActivo ? 'var(--verde-vivo)' : 'var(--border-soft)';
+          btn.style.color = nuevoActivo ? 'var(--verde-vivo)' : 'var(--texto-secundario)';
+          btn.style.background = nuevoActivo ? '#f0fdf4' : 'transparent';
+          btn.innerHTML = `<span class="w-1.5 h-1.5 rounded-full inline-block" style="background: ${nuevoActivo ? 'var(--verde-vivo)' : 'var(--border-soft)'}"></span> ${nuevoActivo ? 'Activo' : 'Inactivo'}`;
+          try {
+            await fetch(`${API}/api/agentes?id=${id}`, {
+              method: 'PATCH',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ activo: nuevoActivo }),
+            });
+            await cargarAgentes();
+          } catch (e) {
+            console.error('Error actualizando activo:', e);
+            await cargarAgentes();
+          }
+        });
+      });
+
+      // Editar
+      grid.querySelectorAll('.agente-editar').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const a = JSON.parse(btn.dataset.agente);
+          abrirModalAgente(a);
+        });
+      });
+    }
+
+    function abrirModalAgente(agente) {
+      const isEdit = !!agente;
+      document.getElementById('agente-edit-id').value = agente?.id || '';
+      document.getElementById('agente-nombre').value = agente?.nombre || '';
+      document.getElementById('agente-email').value = agente?.email || '';
+      document.getElementById('agente-rol').value = agente?.rol || 'agente';
+      document.getElementById('agente-activo').checked = agente?.activo !== false;
+      document.getElementById('modal-agente-titulo').textContent = isEdit ? 'Editar agente' : 'Nuevo agente';
+      const btnEliminar = document.getElementById('btn-eliminar-agente');
+      if (isEdit) {
+        btnEliminar.classList.remove('hidden');
+        btnEliminar.dataset.agenteId = agente.id;
+      } else {
+        btnEliminar.classList.add('hidden');
+      }
+      document.getElementById('modal-agente').classList.remove('hidden');
+    }
+
+    function cerrarModalAgente() {
+      document.getElementById('modal-agente').classList.add('hidden');
+    }
+
+    async function guardarAgente() {
+      const id = document.getElementById('agente-edit-id').value;
+      const body = {
+        nombre: document.getElementById('agente-nombre').value.trim(),
+        email: document.getElementById('agente-email').value.trim() || null,
+        rol: document.getElementById('agente-rol').value,
+        activo: document.getElementById('agente-activo').checked,
+      };
+      if (!body.nombre) { alert('El nombre es requerido'); return; }
+      try {
+        const method = id ? 'PATCH' : 'POST';
+        const url = id ? `${API}/api/agentes?id=${id}` : `${API}/api/agentes`;
+        const res = await fetch(url, {
+          method,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        });
+        if (res.ok) {
+          cerrarModalAgente();
+          await cargarAgentes();
+        } else {
+          const err = await res.json().catch(() => ({}));
+          alert('Error guardando agente: ' + (err.error || res.status));
+        }
+      } catch (e) {
+        console.error('Error guardando agente:', e);
+        alert('Error de red al guardar el agente');
+      }
+    }
+
+    async function eliminarAgente(id) {
+      if (!confirm('¿Eliminar este agente?')) return;
+      try {
+        await fetch(`${API}/api/agentes?id=${id}`, { method: 'DELETE' });
+        cerrarModalAgente();
+        await cargarAgentes();
+      } catch (e) {
+        console.error('Error eliminando agente:', e);
+      }
+    }
+
+    function initAgentes() {
+      document.getElementById('btn-nuevo-agente').addEventListener('click', () => abrirModalAgente(null));
+      document.getElementById('btn-cancelar-agente').addEventListener('click', cerrarModalAgente);
+      document.getElementById('btn-guardar-agente').addEventListener('click', guardarAgente);
+      document.getElementById('btn-eliminar-agente').addEventListener('click', () => {
+        const id = document.getElementById('btn-eliminar-agente').dataset.agenteId;
+        eliminarAgente(id);
+      });
+      document.getElementById('modal-agente').addEventListener('click', e => {
+        if (e.target === document.getElementById('modal-agente')) cerrarModalAgente();
+      });
+    }
+
+    // ─── ANALYTICS ───────────────────────────────────────────────────────────
+    let filtroPeriodoAnalytics = 'semana';
+    let analyticsData = null;
+
+    async function cargarAnalytics() {
+      try {
+        const res = await fetch(`/api/analytics?periodo=${filtroPeriodoAnalytics}`);
+        if (!res.ok) return;
+        analyticsData = await res.json();
+        renderAnalytics();
+      } catch (e) {
+        console.error('Error cargando analytics:', e);
+      }
+    }
+
+    function renderAnalytics() {
+      if (!analyticsData) return;
+      const { mensajes, ventas } = analyticsData;
+      const content = document.getElementById('analytics-content');
+      if (!content) return;
+
+      // CSS bar chart for por_etiqueta
+      const maxEtiqueta = mensajes.por_etiqueta?.length
+        ? Math.max(...mensajes.por_etiqueta.map(e => e.count), 1)
+        : 1;
+      const etiquetaBars = mensajes.por_etiqueta?.map(e => {
+        const pct = Math.round((e.count / maxEtiqueta) * 100);
+        const color = /^#[0-9A-Fa-f]{3,8}$/.test(e.color_hex) ? e.color_hex : '#004a7c';
+        return `<div class="flex items-center gap-3 mb-2">
+          <span class="w-28 text-sm text-right truncate" style="color:var(--texto-secundario)">${escapeHtml(e.etiqueta)}</span>
+          <div class="flex-1 bg-gray-100 rounded-full h-3">
+            <div class="h-3 rounded-full" style="width:${pct}%;background:${color}"></div>
+          </div>
+          <span class="w-8 text-sm text-right">${e.count}</span>
+        </div>`;
+      }).join('') || '<p class="text-sm" style="color:var(--texto-secundario)">Sin etiquetas</p>';
+
+      // Ventas por estado
+      const pe = ventas.por_estado || {};
+      const topClientesRows = ventas.top_clientes?.map(c =>
+        `<tr class="border-b border-gray-100">
+          <td class="py-2 text-sm">${escapeHtml(c.nombre || '—')}</td>
+          <td class="py-2 text-sm" style="color:var(--texto-secundario)">${escapeHtml(c.telefono || '—')}</td>
+          <td class="py-2 text-sm font-semibold text-right">${c.total_bidones ?? 0}</td>
+        </tr>`
+      ).join('') || '<tr><td colspan="3" class="py-4 text-center text-sm" style="color:var(--texto-secundario)">Sin datos</td></tr>';
+
+      const ingresos = ventas.ingresos_soles != null ? Number(ventas.ingresos_soles).toFixed(2) : '0.00';
+
+      content.innerHTML = `
+        <!-- MENSAJES -->
+        <div class="mb-8">
+          <h3 class="text-xs font-semibold uppercase tracking-wide mb-4 pb-2 border-b" style="color:var(--texto-secundario)">Mensajes</h3>
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 mb-6">
+            ${metricCard('Conversaciones', mensajes.total_chats ?? 0)}
+            ${metricCard('Con IA', mensajes.chats_con_ia ?? 0)}
+            ${metricCard('Sin IA', mensajes.chats_sin_ia ?? 0)}
+            ${metricCard('Entrantes', mensajes.mensajes_entrantes ?? 0)}
+            ${metricCard('Salientes', mensajes.mensajes_salientes ?? 0)}
+          </div>
+          <h4 class="text-sm font-medium mb-3">Por etiqueta</h4>
+          ${etiquetaBars}
+        </div>
+
+        <!-- VENTAS -->
+        <div>
+          <h3 class="text-xs font-semibold uppercase tracking-wide mb-4 pb-2 border-b" style="color:var(--texto-secundario)">Ventas</h3>
+          <div class="grid grid-cols-2 gap-3 mb-6">
+            ${metricCard('Bidones entregados', ventas.bidones_entregados ?? 0)}
+            ${metricCard('Ingresos S/.', ingresos)}
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+            ${estadoCard('Pendiente', pe.pendiente ?? 0, '#f59e0b')}
+            ${estadoCard('En ruta', pe.en_ruta ?? 0, '#3b82f6')}
+            ${estadoCard('Entregado', pe.entregado ?? 0, '#22c55e')}
+            ${estadoCard('Cancelado', pe.cancelado ?? 0, '#ef4444')}
+          </div>
+          <h4 class="text-sm font-medium mb-3">Top 5 clientes</h4>
+          <table class="w-full">
+            <thead>
+              <tr class="border-b-2" style="border-color:var(--border-soft)">
+                <th class="text-left py-2 text-xs font-semibold" style="color:var(--texto-secundario)">Cliente</th>
+                <th class="text-left py-2 text-xs font-semibold" style="color:var(--texto-secundario)">Teléfono</th>
+                <th class="text-right py-2 text-xs font-semibold" style="color:var(--texto-secundario)">Bidones</th>
+              </tr>
+            </thead>
+            <tbody>${topClientesRows}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function metricCard(label, value) {
+      return `<div class="bg-white rounded-xl shadow-sm p-4">
+        <div class="text-2xl font-bold" style="color:var(--azul-egeo)">${escapeHtml(String(value))}</div>
+        <div class="text-xs mt-1" style="color:var(--texto-secundario)">${escapeHtml(label)}</div>
+      </div>`;
+    }
+
+    function estadoCard(label, value, color) {
+      return `<div class="bg-white rounded-xl shadow-sm p-4">
+        <div class="text-xl font-bold" style="color:${color}">${value}</div>
+        <div class="text-xs mt-1" style="color:var(--texto-secundario)">${escapeHtml(label)}</div>
+      </div>`;
+    }
+
+    function initAnalytics() {
+      document.querySelectorAll('.analytics-periodo-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.analytics-periodo-btn').forEach(b => {
+            b.style.background = '';
+            b.style.borderColor = 'var(--border-soft)';
+            b.style.color = 'var(--texto-secundario)';
+          });
+          btn.style.background = 'var(--azul-egeo)';
+          btn.style.borderColor = 'transparent';
+          btn.style.color = 'white';
+          filtroPeriodoAnalytics = btn.dataset.periodo;
+          cargarAnalytics();
+        });
+      });
+    }
+
+    init();
+  </script>
+</body>
+</html>
