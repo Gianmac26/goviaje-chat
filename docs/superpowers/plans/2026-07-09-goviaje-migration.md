@@ -11,7 +11,7 @@
 ## Global Constraints
 
 - Exact columns for `viajeros`, `tramites`, `mensajes` must match the production schema the user provided verbatim — do not add/rename/remove columns on those three tables. `estado_tramite` enum values (exactly, in order): `Contacto Inicial`, `Recopilando Documentos`, `Solicitud Enviada`, `Cita Agendada`, `En Resolución`, `Aprobado`, `Rechazado`. `tipo_visa` enum values (exactly, in order): `EE.UU. Turismo/Negocios (B1/B2)`, `Canadá (Visitor Visa)`, `México (Visa de Turista)`.
-- `mensajes` has no `wamid` column in the new schema — do not attempt to write one on that table (this repo previously used `wamid` on `mensajes` for webhook idempotency; that dedup mechanism is intentionally dropped per the approved spec, see `docs/superpowers/specs/2026-07-08-goviaje-migration-design.md`).
+- `mensajes` gets one column added beyond the user's original exact-match list: `wamid TEXT UNIQUE`, added via `ALTER TABLE` in Task 1. This is the sole approved exception to "match these exact fields" — the user explicitly asked for it after this plan flagged webhook-retry duplication as a risk. Every other column on `viajeros`/`tramites`/`mensajes` must still match verbatim.
 - No multi-number support: use env var `META_PHONE_NUMBER_ID` everywhere the old code used `numeros.phone_number_id`.
 - `agentes.js`, `etiquetas.js`, and their UI panels/modals are deleted, not adapted.
 - `campaign.js`, `campaign-worker.js`, `analytics.js` are kept and adapted, not deleted.
@@ -53,7 +53,7 @@
 - Modify: `docs/seed.sql`
 
 **Interfaces:**
-- Produces: the exact table/column names every later backend task queries against (`chats.viajero_id`, `chats.tramite_activo_id`, `chats.ultimo_mensaje`, `chats.ultimo_mensaje_at`, `chats.no_leidos`, `chats.ia_activa`, `chats.ventana_expira_at`; `campanas.filtro_estado_tramite`, `campanas.filtro_tipo_visa`; `campana_destinatarios.viajero_id`; RPC `increment_chat_unread(p_chat_id)`, RPC `increment_campaign_counters(p_campana_id, p_enviados, p_fallidos)`).
+- Produces: the exact table/column names every later backend task queries against (`mensajes.wamid`; `chats.viajero_id`, `chats.tramite_activo_id`, `chats.ultimo_mensaje`, `chats.ultimo_mensaje_at`, `chats.no_leidos`, `chats.ia_activa`, `chats.ventana_expira_at`; `campanas.filtro_estado_tramite`, `campanas.filtro_tipo_visa`; `campana_destinatarios.viajero_id`; RPC `increment_chat_unread(p_chat_id)`, RPC `increment_campaign_counters(p_campana_id, p_enviados, p_fallidos)`).
 
 - [ ] **Step 1: Write `docs/migration_goviaje.sql`**
 
@@ -64,6 +64,11 @@
 -- Does NOT touch or drop numeros/contactos/chats(old)/agentes/etiquetas/
 -- pedidos/campanas(old) if they still exist — drop those manually once
 -- you've confirmed GoViaje no longer needs them.
+
+-- Modifies an EXISTING production table (mensajes) — the sole approved
+-- exception to "match these exact fields", requested by the user so the
+-- webhook can deduplicate Meta's retried deliveries.
+ALTER TABLE public.mensajes ADD COLUMN wamid TEXT UNIQUE;
 
 CREATE TABLE public.chats (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -184,6 +189,7 @@ CREATE TABLE public.mensajes (
     tramite_id UUID REFERENCES public.tramites(id) ON DELETE CASCADE,
     remitente TEXT NOT NULL,
     contenido TEXT NOT NULL,
+    wamid TEXT UNIQUE,
     created_at TIMESTAMPTZ DEFAULT now()
 );
 
@@ -278,7 +284,7 @@ INSERT INTO plantillas_hsm (nombre, nombre_meta, texto_preview) VALUES
 
 - [ ] **Step 4: Verify SQL against the spec checklist**
 
-Manually re-read `docs/migration_goviaje.sql` and `docs/schema.sql` against `docs/superpowers/specs/2026-07-08-goviaje-migration-design.md` §"Esquema de base de datos": confirm `chats` has `viajero_id UNIQUE` + `tramite_activo_id`, `campanas` has `filtro_estado_tramite`/`filtro_tipo_visa`, `campana_destinatarios` has `viajero_id` (not `contacto_id`). No automated check possible (no local Postgres) — this is a manual read-back.
+Manually re-read `docs/migration_goviaje.sql` and `docs/schema.sql` against `docs/superpowers/specs/2026-07-08-goviaje-migration-design.md` §"Esquema de base de datos": confirm `chats` has `viajero_id UNIQUE` + `tramite_activo_id`, `campanas` has `filtro_estado_tramite`/`filtro_tipo_visa`, `campana_destinatarios` has `viajero_id` (not `contacto_id`), and `mensajes` gains `wamid TEXT UNIQUE` via `ALTER TABLE` (the one approved exception to the exact-fields rule). No automated check possible (no local Postgres) — this is a manual read-back.
 
 - [ ] **Step 5: Commit**
 
@@ -690,7 +696,7 @@ git commit -m "feat: rewrite messages.js to span all of a viajero's tramites"
 
 **Interfaces:**
 - Consumes: env var `META_PHONE_NUMBER_ID` (new), `META_ACCESS_TOKEN` (existing).
-- Produces: `POST /api/send` body `{chat_id, texto, remitente?}` → sends via Meta Cloud API, inserts into `mensajes` against `chats.tramite_activo_id`, returns `{ok, wamid, message: {id, created_at}}`. Consumed by Task 15 (`enviarMensaje`).
+- Produces: `POST /api/send` body `{chat_id, texto, remitente?}` → sends via Meta Cloud API, inserts into `mensajes` against `chats.tramite_activo_id` (including the Meta-returned `wamid`), returns `{ok, wamid, message: {id, created_at}}`. Consumed by Task 15 (`enviarMensaje`).
 
 - [ ] **Step 1: Write the file**
 
@@ -747,6 +753,7 @@ module.exports = async function handler(req, res) {
       tramite_id: chat.tramite_activo_id,
       remitente: remitente || 'agente',
       contenido: texto,
+      wamid,
     })
     .select('id, created_at')
     .single();
@@ -780,8 +787,8 @@ git commit -m "feat: rewrite send.js for tramite_activo_id and single-number env
 - Modify: `api/webhook.js` (full rewrite of the POST branch; GET verification branch and HMAC validation are unchanged)
 
 **Interfaces:**
-- Consumes: `api/_lib/constants.js` (`ESTADO_INICIAL`, `TIPO_VISA_DEFAULT`) from Task 2.
-- Produces: on inbound WhatsApp text message — upserts `viajeros` by `telefono`, upserts `chats` by `viajero_id`, auto-creates a `tramite` (`estado: 'Contacto Inicial'`) if the chat has no `tramite_activo_id` yet, inserts into `mensajes` with `remitente: 'viajero'`, calls `increment_chat_unread`.
+- Consumes: `api/_lib/constants.js` (`ESTADO_INICIAL`, `TIPO_VISA_DEFAULT`) from Task 2. Consumes `mensajes.wamid` (Task 1's `ALTER TABLE`).
+- Produces: on inbound WhatsApp text message — upserts `viajeros` by `telefono`, upserts `chats` by `viajero_id`, auto-creates a `tramite` (`estado: 'Contacto Inicial'`) if the chat has no `tramite_activo_id` yet, inserts into `mensajes` with `remitente: 'viajero'` and `wamid: msg.id`, calls `increment_chat_unread` only when the insert wasn't a duplicate (unique-violation on `wamid` from a retried Meta delivery is treated as already-processed and silently skipped, matching the original Sierra Azul behavior).
 
 - [ ] **Step 1: Write the file**
 
@@ -902,11 +909,16 @@ async function handler(req, res) {
           tramite_id: tramiteActivoId,
           remitente: 'viajero',
           contenido: texto,
+          wamid: msg.id,
           created_at: enviadoAt,
         });
 
+      // insertError.code === '23505' means this wamid already exists (Meta
+      // retried a delivery) — skip incrementing unread for the duplicate.
       if (!insertError) {
         await supabase.rpc('increment_chat_unread', { p_chat_id: chat.id });
+      } else if (insertError.code !== '23505') {
+        console.error('Error insertando mensaje:', insertError.message);
       }
     }
 
@@ -2902,4 +2914,4 @@ git commit -m "docs: add manual QA checklist for GoViaje migration"
 
 - **Spec coverage:** every bullet in `docs/superpowers/specs/2026-07-08-goviaje-migration-design.md` maps to a task — DB migration (Task 1), API table (Tasks 3-11), UI table (Tasks 13-18), the "una tarjeta por viajero" / continuous-history decision (Tasks 3, 5, 7, 14, 15), campaigns filter-by-estado (Tasks 10, 18).
 - **Type consistency checked:** `chats.js` embeds `viajero`/`tramite` keys → `loadInitialData` (Task 15) reads `c.viajero`/`c.tramite` → `renderChatList`/`renderChatWindow` (Task 14) read `c.nombre`/`c.tipoVisa`/`c.estado` set by `loadInitialData`. `messages.js` returns `remitente`/`contenido`/`created_at` → `seleccionarChat`/`iniciarPolling` (Task 15) map those exact field names → `renderChatWindow` (Task 14) reads `m.de`/`m.texto`/`m.hora` set by that mapping. `tramites.js` accepts `viajero_id` or `viajero:{nombre,apellido,telefono}` → Task 16's modal sends exactly that shape.
-- **Known limitation flagged in Global Constraints and Task 6:** no `wamid` dedup on `mensajes` (column doesn't exist in the exact schema the user specified), so a redelivered Meta webhook could in theory insert a duplicate inbound message. Not fixed in this plan — would require altering `mensajes`, which conflicts with the user's "match these exact fields" instruction.
+- **Resolved:** the earlier draft of this plan flagged missing `wamid` dedup on `mensajes` as a known limitation (the user's exact-fields schema had no such column). The user reviewed this and explicitly approved adding `wamid TEXT UNIQUE` via `ALTER TABLE` (Task 1) as the one approved exception to that rule; Tasks 6 and 7 now write and rely on it for idempotency.
