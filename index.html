@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sierra Azul · Bandeja de Mensajes</title>
+  <title>GoViaje · Bandeja de Trámites</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -83,15 +83,15 @@
         <div class="w-10 h-10 shrink-0" style="border-radius: 10px; overflow: hidden;">
           <svg viewBox="0 0 40 40" width="40" height="40" xmlns="http://www.w3.org/2000/svg">
             <rect width="40" height="40" rx="10" fill="var(--azul-egeo)" />
-            <path d="M20 7 C20 7 11 18 11 25 a9 9 0 0 0 18 0 C29 18 20 7 20 7 Z" fill="var(--celeste-agua)" opacity="0.35" />
-            <text x="20" y="26" text-anchor="middle" font-family="Inter, sans-serif" font-size="14" font-weight="800" fill="#ffffff">SA</text>
+            <path d="M8 28 L20 10 L32 28 Z" fill="var(--celeste-agua)" opacity="0.35" />
+            <text x="20" y="26" text-anchor="middle" font-family="Inter, sans-serif" font-size="14" font-weight="800" fill="#ffffff">GV</text>
           </svg>
         </div>
         <div>
-          <h1 class="font-extrabold leading-tight" style="color: var(--azul-egeo); font-size: 18px;">Sierra Azul</h1>
+          <h1 class="font-extrabold leading-tight" style="color: var(--azul-egeo); font-size: 18px;">GoViaje</h1>
           <div class="flex items-center gap-1.5 mt-0.5">
             <span class="w-2 h-2 rounded-full" style="background: var(--verde-vivo);"></span>
-            <span style="color: var(--texto-secundario); font-size: 11px;">9:30 - 19:30h | En Línea</span>
+            <span style="color: var(--texto-secundario); font-size: 11px;">Gestoría de visas | En Línea</span>
           </div>
         </div>
       </div>
@@ -112,24 +112,13 @@
           <span>Inbox</span>
           <span id="inbox-badge" class="ml-auto text-white rounded-full px-2 py-0.5 text-[11px] font-bold" style="background: var(--azul-egeo);">0</span>
         </div>
-        <div class="nav-item" data-nav="pedidos" onclick="navegarA('pedidos')">
-          <span class="material-symbols-outlined">water_drop</span>
-          <span>Pedidos</span>
+        <div class="nav-item" data-nav="tramites" onclick="navegarA('tramites')">
+          <span class="material-symbols-outlined">flight_takeoff</span>
+          <span>Trámites</span>
         </div>
         <div class="nav-item" data-nav="analytics" onclick="navegarA('analytics')">
           <span class="material-symbols-outlined">leaderboard</span>
           <span>Analytics</span>
-        </div>
-        <div class="nav-item" data-nav="agentes" onclick="navegarA('agentes')">
-          <span class="material-symbols-outlined">group</span>
-          <span>Agentes</span>
-        </div>
-      </div>
-
-      <div class="px-3 mt-auto">
-        <div id="nav-config" class="nav-item" data-nav="config" onclick="navegarA('config')">
-          <span class="material-symbols-outlined">settings</span>
-          <span>Configuración</span>
         </div>
       </div>
     </nav>
@@ -147,7 +136,7 @@
 
         <div class="relative">
           <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" style="color: var(--texto-placeholder);">search</span>
-          <input id="search-input" type="text" placeholder="Buscar cliente o chat..."
+          <input id="search-input" type="text" placeholder="Buscar viajero o chat..."
             class="w-full rounded-lg pl-10 pr-4 py-2 text-sm border outline-none transition-all"
             style="background: var(--surface-bg); border-color: var(--border-soft); color: var(--texto-principal);"
             onfocus="this.style.borderColor='var(--azul-egeo)'; this.style.background='#fff';"
@@ -274,19 +263,6 @@
       </div>
     </section>
 
-    <!-- PANEL AGENTES -->
-    <section id="panel-agentes" class="hidden flex-1 flex flex-col min-w-0 overflow-hidden" style="background: var(--surface-bg);">
-      <header class="h-[72px] shrink-0 px-6 flex items-center justify-between border-b bg-white" style="border-color: var(--border-soft);">
-        <h2 class="font-bold text-lg" style="color: var(--texto-principal);">Agentes</h2>
-        <button id="btn-nuevo-agente" class="flex items-center gap-2 px-4 py-2 rounded-lg text-white text-sm font-semibold transition-colors" style="background: var(--azul-egeo);"
-          onmouseover="this.style.background='var(--azul-egeo-dark)'" onmouseout="this.style.background='var(--azul-egeo)'">
-          <span class="material-symbols-outlined text-[18px]">person_add</span> Nuevo agente
-        </button>
-      </header>
-
-      <div id="agentes-grid" class="flex-1 overflow-y-auto custom-scroll p-4 grid grid-cols-1 gap-4 content-start" style="grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));"></div>
-    </section>
-
     <!-- PANEL ANALYTICS -->
     <section id="panel-analytics" class="hidden flex-1 flex flex-col min-w-0 overflow-hidden" style="background: var(--surface-bg);">
       <header class="h-[72px] shrink-0 px-6 flex items-center justify-between border-b bg-white" style="border-color: var(--border-soft);">
@@ -299,74 +275,6 @@
       </header>
       <div id="analytics-content" class="flex-1 overflow-y-auto custom-scroll p-4 flex flex-col gap-6"></div>
     </section>
-
-    <!-- PANEL CONFIGURACIÓN -->
-    <section id="panel-config" class="hidden flex-1 flex flex-col min-w-0 overflow-hidden" style="background: var(--surface-bg);">
-      <header class="h-[72px] shrink-0 px-6 flex items-center border-b bg-white" style="border-color: var(--border-soft);">
-        <h2 class="font-bold text-lg">Configuración</h2>
-      </header>
-      <div class="p-6 flex flex-col gap-6 max-w-lg">
-        <div class="bg-white rounded-xl p-5 border" style="border-color: var(--border-soft);">
-          <div class="flex items-center justify-between mb-4">
-            <h3 class="font-semibold">Etiquetas de chats</h3>
-            <button id="btn-nueva-etiqueta" class="text-sm px-3 py-1.5 rounded-lg text-white font-medium" style="background: var(--azul-egeo);">+ Nueva</button>
-          </div>
-          <div id="form-nueva-etiqueta" class="hidden bg-gray-50 rounded-xl p-4 mb-4">
-            <div class="flex gap-3 items-end flex-wrap">
-              <div>
-                <label class="text-xs font-medium block mb-1">Nombre</label>
-                <input id="nueva-etiqueta-nombre" type="text" class="border rounded-lg px-3 py-2 text-sm" placeholder="Pedidos Nuevos">
-              </div>
-              <div>
-                <label class="text-xs font-medium block mb-1">Color</label>
-                <input id="nueva-etiqueta-color" type="color" value="#004a7c" class="h-10 w-12 rounded cursor-pointer border">
-              </div>
-              <div>
-                <label class="text-xs font-medium block mb-1">Orden</label>
-                <input id="nueva-etiqueta-orden" type="number" value="0" min="0" class="border rounded-lg px-3 py-2 text-sm w-20">
-              </div>
-              <button onclick="crearEtiqueta()" class="px-4 py-2 rounded-lg text-sm font-medium text-white" style="background:var(--azul-egeo)">Crear</button>
-              <button onclick="document.getElementById('form-nueva-etiqueta').classList.add('hidden')" class="px-4 py-2 rounded-lg text-sm font-medium" style="background:var(--surface-mid)">Cancelar</button>
-            </div>
-          </div>
-          <div id="etiquetas-lista" class="flex flex-col gap-2"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- MODAL AGENTE -->
-    <div id="modal-agente" class="hidden fixed inset-0 z-50 flex items-center justify-center" style="background: rgba(0,0,0,0.4);">
-      <div class="bg-white rounded-xl p-6 w-full max-w-sm shadow-xl">
-        <h3 id="modal-agente-titulo" class="font-bold text-base mb-4">Nuevo agente</h3>
-        <input type="hidden" id="agente-edit-id" />
-        <div class="flex flex-col gap-3">
-          <input id="agente-nombre" type="text" placeholder="Nombre completo *"
-            class="border rounded-lg px-3 py-2 text-sm outline-none" style="border-color: var(--border-soft);"
-            onfocus="this.style.borderColor='var(--azul-egeo)'" onblur="this.style.borderColor='var(--border-soft)'" />
-          <input id="agente-email" type="email" placeholder="Email (opcional)"
-            class="border rounded-lg px-3 py-2 text-sm outline-none" style="border-color: var(--border-soft);"
-            onfocus="this.style.borderColor='var(--azul-egeo)'" onblur="this.style.borderColor='var(--border-soft)'" />
-          <select id="agente-rol" class="border rounded-lg px-3 py-2 text-sm outline-none" style="border-color: var(--border-soft);">
-            <option value="agente">Agente</option>
-            <option value="supervisor">Supervisor</option>
-            <option value="admin">Admin</option>
-          </select>
-          <label class="flex items-center gap-2 text-sm cursor-pointer select-none">
-            <input type="checkbox" id="agente-activo" checked class="w-4 h-4 accent-[var(--azul-egeo)]" />
-            Agente activo
-          </label>
-        </div>
-        <div id="modal-agente-acciones" class="flex gap-2 mt-5">
-          <button id="btn-eliminar-agente" class="hidden px-4 py-2 rounded-lg text-sm font-semibold border transition-colors"
-            style="border-color: var(--rojo-critico); color: var(--rojo-critico);">Eliminar</button>
-          <div class="flex gap-2 ml-auto">
-            <button id="btn-cancelar-agente" class="px-4 py-2 rounded-lg text-sm transition-colors" style="color: var(--texto-secundario);">Cancelar</button>
-            <button id="btn-guardar-agente" class="px-4 py-2 rounded-lg text-sm text-white font-semibold transition-colors" style="background: var(--azul-egeo);"
-              onmouseover="this.style.background='var(--azul-egeo-dark)'" onmouseout="this.style.background='var(--azul-egeo)'">Guardar</button>
-          </div>
-        </div>
-      </div>
-    </div>
 
     <!-- MODAL CAMPAÑAS (flota sobre cualquier vista) -->
     <div id="modal-campana" class="hidden fixed inset-0 z-50 flex items-center justify-center" style="background: rgba(0,0,0,0.4);">
@@ -509,6 +417,15 @@
         cont.appendChild(btn);
       });
     }
+
+    const AVATAR_COLORS = [
+      { bg: 'var(--celeste-claro)',  color: 'var(--azul-egeo)' },
+      { bg: '#fef3c7',               color: '#b45309' },
+      { bg: '#dcfce7',               color: '#15803d' },
+      { bg: '#fce7f3',               color: '#be185d' },
+      { bg: '#ede9fe',               color: '#6d28d9' },
+      { bg: '#fee2e2',               color: '#b91c1c' },
+    ];
 
     function renderChatList() {
       const cont = $("#tiles");
@@ -865,108 +782,6 @@
       input.focus();
     }
 
-    // ─── CONFIGURACIÓN ETIQUETAS ─────────────────────────────────────────────
-    async function cargarConfigEtiquetas() {
-      const lista = document.getElementById('etiquetas-lista');
-      if (!lista) return;
-      if (!NUMERO_ID) {
-        lista.innerHTML = '<p class="text-sm" style="color:var(--texto-secundario)">Carga el inbox primero para ver las etiquetas.</p>';
-        return;
-      }
-      try {
-        const res = await fetch(`${API}/api/etiquetas?numero_id=${NUMERO_ID}`);
-        if (!res.ok) return;
-        const etiquetas = await res.json();
-        lista.innerHTML = etiquetas.map(e => `
-          <div class="etiqueta-fila flex flex-col border-b" style="border-color: var(--border-soft);">
-            <div class="flex items-center gap-3 py-2">
-              <span class="w-4 h-4 rounded-full shrink-0" style="background: ${e.color_hex || '#ccc'};"></span>
-              <span class="flex-1 text-sm font-medium">${escapeHtml(e.nombre)}</span>
-              <button class="etiqueta-editar text-xs px-2 py-1 rounded mr-1" data-id="${e.id}" data-nombre="${escapeHtml(e.nombre)}" data-color="${escapeHtml(e.color_hex || '#004a7c')}"
-                style="color: var(--azul-egeo); border: 1px solid var(--celeste-agua);">Editar</button>
-              <button class="etiqueta-eliminar text-xs px-2 py-1 rounded" data-id="${e.id}"
-                style="color: var(--rojo-critico);">Eliminar</button>
-            </div>
-          </div>
-        `).join('') || '<div class="text-sm" style="color: var(--texto-placeholder);">Sin etiquetas</div>';
-
-        lista.querySelectorAll('.etiqueta-editar').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const fila = btn.closest('.etiqueta-fila');
-            if (!fila || fila.querySelector('.etiqueta-edit-form')) return;
-            const editForm = document.createElement('div');
-            editForm.className = 'etiqueta-edit-form flex gap-2 items-end flex-wrap p-3 bg-gray-50 rounded-lg mb-2';
-            editForm.innerHTML = `
-              <div><label class="text-xs font-medium block mb-1">Nombre</label>
-                <input type="text" class="edit-et-nombre border rounded-lg px-3 py-1.5 text-sm" value="${escapeHtml(btn.dataset.nombre)}"></div>
-              <div><label class="text-xs font-medium block mb-1">Color</label>
-                <input type="color" class="edit-et-color h-9 w-10 rounded cursor-pointer border" value="${btn.dataset.color}"></div>
-              <button class="edit-et-guardar px-3 py-1.5 rounded-lg text-sm font-medium text-white" style="background:var(--azul-egeo)">Guardar</button>
-              <button class="edit-et-cancelar px-3 py-1.5 rounded-lg text-sm font-medium" style="background:var(--surface-mid)">Cancelar</button>
-            `;
-            fila.appendChild(editForm);
-            editForm.querySelector('.edit-et-guardar').addEventListener('click', async () => {
-              const nombre = editForm.querySelector('.edit-et-nombre').value.trim();
-              const color_hex = editForm.querySelector('.edit-et-color').value;
-              await fetch(`${API}/api/etiquetas?id=${btn.dataset.id}`, {
-                method: 'PATCH',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ nombre, color_hex }),
-              });
-              cargarConfigEtiquetas();
-              loadInitialData().then(() => { renderFilterChips(); renderChatList(); });
-            });
-            editForm.querySelector('.edit-et-cancelar').addEventListener('click', () => editForm.remove());
-          });
-        });
-
-        lista.querySelectorAll('.etiqueta-eliminar').forEach(btn => {
-          btn.addEventListener('click', async () => {
-            if (!confirm('¿Eliminar esta etiqueta?')) return;
-            await fetch(`${API}/api/etiquetas?id=${btn.dataset.id}`, { method: 'DELETE' });
-            cargarConfigEtiquetas();
-            loadInitialData().then(() => { renderFilterChips(); renderChatList(); });
-          });
-        });
-      } catch (e) {
-        console.error('Error cargando etiquetas config:', e);
-      }
-    }
-
-    async function crearEtiqueta() {
-      const nombre = document.getElementById('nueva-etiqueta-nombre').value.trim();
-      const color_hex = document.getElementById('nueva-etiqueta-color').value;
-      const orden = parseInt(document.getElementById('nueva-etiqueta-orden').value) || 0;
-      if (!nombre) return;
-      if (!NUMERO_ID) { alert('No hay número configurado'); return; }
-      try {
-        const res = await fetch(`${API}/api/etiquetas`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ numero_id: NUMERO_ID, nombre, color_hex, orden }),
-        });
-        if (res.ok) {
-          document.getElementById('form-nueva-etiqueta').classList.add('hidden');
-          await cargarConfigEtiquetas();
-          loadInitialData().then(() => { renderFilterChips(); renderChatList(); });
-        }
-      } catch (e) {
-        console.error('Error creando etiqueta:', e);
-      }
-    }
-
-    function initConfigEtiquetas() {
-      const btnNueva = document.getElementById('btn-nueva-etiqueta');
-      if (!btnNueva) return;
-      btnNueva.addEventListener('click', () => {
-        document.getElementById('nueva-etiqueta-nombre').value = '';
-        document.getElementById('nueva-etiqueta-color').value = '#004a7c';
-        document.getElementById('nueva-etiqueta-orden').value = '0';
-        document.getElementById('form-nueva-etiqueta').classList.remove('hidden');
-        document.getElementById('nueva-etiqueta-nombre').focus();
-      });
-    }
-
     // ─── MODAL CAMPAÑAS ───────────────────────────────────────────────────────
     function abrirModalCampana() {
       document.getElementById('modal-campana').classList.remove('hidden');
@@ -1128,11 +943,9 @@
       }
 
       renderPlantillas();
-      initPedidos();
-      initAgentes();
+      initTramites();
       initAnalytics();
       initCampanas();
-      initConfigEtiquetas();
 
       $("#search-input").addEventListener("input", (e) => buscarChats(e.target.value));
 
@@ -1167,7 +980,7 @@
     // ─── NAVEGACIÓN ENTRE VISTAS ─────────────────────────────────────────────
     function navegarA(seccion) {
       // Ocultar todas las vistas
-      ['chat-list', 'chat-window', 'panel-pedidos', 'panel-agentes', 'panel-analytics', 'panel-config'].forEach(id => {
+      ['chat-list', 'chat-window', 'panel-tramites', 'panel-analytics'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.classList.add('hidden');
       });
@@ -1182,18 +995,12 @@
       if (seccion === 'inbox') {
         document.getElementById('chat-list').classList.remove('hidden');
         document.getElementById('chat-window').classList.remove('hidden');
-      } else if (seccion === 'pedidos') {
-        document.getElementById('panel-pedidos').classList.remove('hidden');
-        cargarPedidos();
-      } else if (seccion === 'agentes') {
-        document.getElementById('panel-agentes').classList.remove('hidden');
-        cargarAgentes();
+      } else if (seccion === 'tramites') {
+        document.getElementById('panel-tramites').classList.remove('hidden');
+        cargarTramites();
       } else if (seccion === 'analytics') {
         document.getElementById('panel-analytics').classList.remove('hidden');
         cargarAnalytics();
-      } else if (seccion === 'config') {
-        document.getElementById('panel-config').classList.remove('hidden');
-        cargarConfigEtiquetas();
       }
 
       // Actualizar nav item activo
@@ -1377,211 +1184,6 @@
           console.error('Error creando pedido:', e);
           alert('Error de red al guardar el pedido');
         }
-      });
-    }
-
-    // ─── AGENTES ──────────────────────────────────────────────────────────────
-    let agentesData = [];
-
-    const AVATAR_COLORS = [
-      { bg: 'var(--celeste-claro)',  color: 'var(--azul-egeo)' },
-      { bg: '#fef3c7',               color: '#b45309' },
-      { bg: '#dcfce7',               color: '#15803d' },
-      { bg: '#fce7f3',               color: '#be185d' },
-      { bg: '#ede9fe',               color: '#6d28d9' },
-      { bg: '#fee2e2',               color: '#b91c1c' },
-    ];
-
-    function agenteInitials(nombre) {
-      const parts = (nombre || '').trim().split(/\s+/).filter(Boolean);
-      if (parts.length === 0) return '??';
-      if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-      return (parts[0][0] + parts[1][0]).toUpperCase();
-    }
-
-    function agenteAvatarColor(nombre) {
-      let hash = 0;
-      for (let i = 0; i < (nombre || '').length; i++) hash = (hash * 31 + nombre.charCodeAt(i)) >>> 0;
-      return AVATAR_COLORS[hash % AVATAR_COLORS.length];
-    }
-
-    const ROL_BADGE = {
-      admin:      { bg: 'var(--azul-egeo)',        color: '#fff' },
-      supervisor: { bg: 'var(--amarillo-urgente)',  color: '#fff' },
-      agente:     { bg: 'var(--surface-mid)',       color: 'var(--texto-secundario)' },
-    };
-
-    async function cargarAgentes() {
-      try {
-        const res = await fetch(`${API}/api/agentes?incluir_stats=true`);
-        if (!res.ok) return;
-        agentesData = await res.json();
-        renderAgentes();
-      } catch (e) {
-        console.error('Error cargando agentes:', e);
-      }
-    }
-
-    function renderAgentes() {
-      const grid = document.getElementById('agentes-grid');
-      if (agentesData.length === 0) {
-        grid.innerHTML = `<div class="col-span-full flex flex-col items-center justify-center py-16 gap-3" style="color: var(--texto-placeholder);">
-          <span class="material-symbols-outlined text-5xl">group_off</span>
-          <span class="text-sm">Sin agentes registrados</span>
-        </div>`;
-        return;
-      }
-
-      grid.innerHTML = agentesData.map(a => {
-        const initials = agenteInitials(a.nombre);
-        const avatarColor = agenteAvatarColor(a.nombre);
-        const rolStyle = ROL_BADGE[a.rol] || ROL_BADGE.agente;
-        const statsHtml = (a.chats_atendidos !== undefined || a.mensajes_enviados !== undefined) ? `
-          <div class="flex gap-4 pt-2 border-t text-xs" style="border-color: var(--border-soft); color: var(--texto-secundario);">
-            <div class="flex flex-col items-center gap-0.5">
-              <span class="font-bold text-sm" style="color: var(--texto-principal);">${a.chats_atendidos ?? 0}</span>
-              <span>Chats</span>
-            </div>
-            <div class="flex flex-col items-center gap-0.5">
-              <span class="font-bold text-sm" style="color: var(--texto-principal);">${a.mensajes_enviados ?? 0}</span>
-              <span>Mensajes</span>
-            </div>
-          </div>` : '';
-
-        return `<div class="bg-white rounded-2xl border shadow-sm p-4 flex flex-col gap-3 hover:shadow-md transition-shadow" style="border-color: var(--border-soft);">
-          <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-full flex items-center justify-center font-semibold text-sm shrink-0"
-              style="background: ${avatarColor.bg}; color: ${avatarColor.color};">${escapeHtml(initials)}</div>
-            <div class="min-w-0 flex-1">
-              <div class="font-semibold text-sm truncate" style="color: var(--texto-principal);">${escapeHtml(a.nombre)}</div>
-              <div class="text-xs truncate" style="color: var(--texto-secundario);">${escapeHtml(a.email || '—')}</div>
-            </div>
-          </div>
-          <div class="flex items-center gap-2">
-            <span class="text-[11px] font-semibold px-2 py-0.5 rounded" style="background: ${rolStyle.bg}; color: ${rolStyle.color};">${escapeHtml(a.rol)}</span>
-            <button class="agente-toggle-activo ml-auto flex items-center gap-1.5 text-xs font-medium px-2 py-1 rounded-full border transition-colors"
-              data-agente-id="${a.id}" data-activo="${a.activo}"
-              style="border-color: ${a.activo ? 'var(--verde-vivo)' : 'var(--border-soft)'}; color: ${a.activo ? 'var(--verde-vivo)' : 'var(--texto-secundario)'}; background: ${a.activo ? '#f0fdf4' : 'transparent'};">
-              <span class="w-1.5 h-1.5 rounded-full inline-block" style="background: ${a.activo ? 'var(--verde-vivo)' : 'var(--border-soft)'}"></span>
-              ${a.activo ? 'Activo' : 'Inactivo'}
-            </button>
-          </div>
-          ${statsHtml}
-          <button class="agente-editar w-full text-sm py-1.5 rounded-lg border font-medium transition-colors"
-            style="border-color: var(--border-soft); color: var(--texto-secundario);"
-            data-agente="${escapeHtml(JSON.stringify(a))}"
-            onmouseover="this.style.background='var(--surface-mid)'" onmouseout="this.style.background='transparent'">Editar</button>
-        </div>`;
-      }).join('');
-
-      // Toggle activo
-      grid.querySelectorAll('.agente-toggle-activo').forEach(btn => {
-        btn.addEventListener('click', async () => {
-          const id = btn.dataset.agenteId;
-          const currentActivo = btn.dataset.activo === 'true';
-          const nuevoActivo = !currentActivo;
-          // Optimistic UI
-          btn.dataset.activo = String(nuevoActivo);
-          btn.style.borderColor = nuevoActivo ? 'var(--verde-vivo)' : 'var(--border-soft)';
-          btn.style.color = nuevoActivo ? 'var(--verde-vivo)' : 'var(--texto-secundario)';
-          btn.style.background = nuevoActivo ? '#f0fdf4' : 'transparent';
-          btn.innerHTML = `<span class="w-1.5 h-1.5 rounded-full inline-block" style="background: ${nuevoActivo ? 'var(--verde-vivo)' : 'var(--border-soft)'}"></span> ${nuevoActivo ? 'Activo' : 'Inactivo'}`;
-          try {
-            await fetch(`${API}/api/agentes?id=${id}`, {
-              method: 'PATCH',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ activo: nuevoActivo }),
-            });
-            await cargarAgentes();
-          } catch (e) {
-            console.error('Error actualizando activo:', e);
-            await cargarAgentes();
-          }
-        });
-      });
-
-      // Editar
-      grid.querySelectorAll('.agente-editar').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const a = JSON.parse(btn.dataset.agente);
-          abrirModalAgente(a);
-        });
-      });
-    }
-
-    function abrirModalAgente(agente) {
-      const isEdit = !!agente;
-      document.getElementById('agente-edit-id').value = agente?.id || '';
-      document.getElementById('agente-nombre').value = agente?.nombre || '';
-      document.getElementById('agente-email').value = agente?.email || '';
-      document.getElementById('agente-rol').value = agente?.rol || 'agente';
-      document.getElementById('agente-activo').checked = agente?.activo !== false;
-      document.getElementById('modal-agente-titulo').textContent = isEdit ? 'Editar agente' : 'Nuevo agente';
-      const btnEliminar = document.getElementById('btn-eliminar-agente');
-      if (isEdit) {
-        btnEliminar.classList.remove('hidden');
-        btnEliminar.dataset.agenteId = agente.id;
-      } else {
-        btnEliminar.classList.add('hidden');
-      }
-      document.getElementById('modal-agente').classList.remove('hidden');
-    }
-
-    function cerrarModalAgente() {
-      document.getElementById('modal-agente').classList.add('hidden');
-    }
-
-    async function guardarAgente() {
-      const id = document.getElementById('agente-edit-id').value;
-      const body = {
-        nombre: document.getElementById('agente-nombre').value.trim(),
-        email: document.getElementById('agente-email').value.trim() || null,
-        rol: document.getElementById('agente-rol').value,
-        activo: document.getElementById('agente-activo').checked,
-      };
-      if (!body.nombre) { alert('El nombre es requerido'); return; }
-      try {
-        const method = id ? 'PATCH' : 'POST';
-        const url = id ? `${API}/api/agentes?id=${id}` : `${API}/api/agentes`;
-        const res = await fetch(url, {
-          method,
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(body),
-        });
-        if (res.ok) {
-          cerrarModalAgente();
-          await cargarAgentes();
-        } else {
-          const err = await res.json().catch(() => ({}));
-          alert('Error guardando agente: ' + (err.error || res.status));
-        }
-      } catch (e) {
-        console.error('Error guardando agente:', e);
-        alert('Error de red al guardar el agente');
-      }
-    }
-
-    async function eliminarAgente(id) {
-      if (!confirm('¿Eliminar este agente?')) return;
-      try {
-        await fetch(`${API}/api/agentes?id=${id}`, { method: 'DELETE' });
-        cerrarModalAgente();
-        await cargarAgentes();
-      } catch (e) {
-        console.error('Error eliminando agente:', e);
-      }
-    }
-
-    function initAgentes() {
-      document.getElementById('btn-nuevo-agente').addEventListener('click', () => abrirModalAgente(null));
-      document.getElementById('btn-cancelar-agente').addEventListener('click', cerrarModalAgente);
-      document.getElementById('btn-guardar-agente').addEventListener('click', guardarAgente);
-      document.getElementById('btn-eliminar-agente').addEventListener('click', () => {
-        const id = document.getElementById('btn-eliminar-agente').dataset.agenteId;
-        eliminarAgente(id);
-      });
-      document.getElementById('modal-agente').addEventListener('click', e => {
-        if (e.target === document.getElementById('modal-agente')) cerrarModalAgente();
       });
     }
 
