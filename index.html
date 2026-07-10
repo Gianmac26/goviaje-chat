@@ -313,14 +313,36 @@
             <div class="text-sm font-semibold mb-2">Destinatarios</div>
             <label class="flex items-center gap-2 text-sm mb-2 cursor-pointer">
               <input type="checkbox" id="campana-usar-existentes" checked class="accent-[var(--azul-egeo)]" />
-              Contactos existentes en la bandeja
+              Viajeros existentes en la bandeja
             </label>
-            <label class="flex items-center gap-2 text-sm cursor-pointer">
+            <label class="flex items-center gap-2 text-sm mb-2 cursor-pointer">
               <input type="checkbox" id="campana-usar-csv" class="accent-[var(--azul-egeo)]" />
               Subir CSV (columnas: telefono, nombre)
             </label>
             <input id="campana-csv" type="file" accept=".csv" class="hidden mt-2 text-sm" />
             <div id="campana-csv-info" class="hidden text-xs mt-1" style="color: var(--texto-secundario);"></div>
+            <label class="flex items-center gap-2 text-sm mt-2 cursor-pointer">
+              <input type="checkbox" id="campana-usar-filtro" class="accent-[var(--azul-egeo)]" />
+              Filtrar por estado de trámite / tipo de visa
+            </label>
+            <div id="campana-filtro-campos" class="hidden flex gap-2 mt-2">
+              <select id="campana-filtro-estado" class="border rounded-lg px-3 py-2 text-sm outline-none flex-1" style="border-color: var(--border-soft);">
+                <option value="">Cualquier estado</option>
+                <option value="Contacto Inicial">Contacto Inicial</option>
+                <option value="Recopilando Documentos">Recopilando Documentos</option>
+                <option value="Solicitud Enviada">Solicitud Enviada</option>
+                <option value="Cita Agendada">Cita Agendada</option>
+                <option value="En Resolución">En Resolución</option>
+                <option value="Aprobado">Aprobado</option>
+                <option value="Rechazado">Rechazado</option>
+              </select>
+              <select id="campana-filtro-tipo-visa" class="border rounded-lg px-3 py-2 text-sm outline-none flex-1" style="border-color: var(--border-soft);">
+                <option value="">Cualquier tipo de visa</option>
+                <option value="EE.UU. Turismo/Negocios (B1/B2)">EE.UU. Turismo/Negocios (B1/B2)</option>
+                <option value="Canadá (Visitor Visa)">Canadá (Visitor Visa)</option>
+                <option value="México (Visa de Turista)">México (Visa de Turista)</option>
+              </select>
+            </div>
           </div>
         </div>
         <div class="flex gap-2 mt-4 justify-between items-center shrink-0">
@@ -343,10 +365,10 @@
     const API = ''; // Same origin on Vercel; use 'http://localhost:3000' locally
 
     const PLANTILLAS_HSM = [
-      { nombre: "Confirmación de pedido", nombre_meta: "confirmacion_pedido", texto: "Hola {{nombre}}, tu pedido de {{cantidad}} bidón(es) fue confirmado. Llegará entre {{hora_inicio}} y {{hora_fin}}. Sierra Azul 💧" },
-      { nombre: "Recordatorio de recarga", nombre_meta: "recordatorio_recarga", texto: "Hola {{nombre}}, notamos que hace {{dias}} días no realizas una recarga. ¿Necesitas agua ozonizada? Escríbenos al 959 349 049." },
-      { nombre: "Seguimiento post-entrega", nombre_meta: "seguimiento_post_entrega", texto: "Hola {{nombre}}, ¿llegó bien tu pedido de Sierra Azul? Tu satisfacción es importante para nosotros." },
-      { nombre: "Oferta primer bidón", nombre_meta: "oferta_primer_bidon", texto: "Hola {{nombre}}, te ofrecemos tu primer bidón de agua ozonizada Sierra Azul a S/5. Calidad certificada, entrega a domicilio en Huanta." }
+      { nombre: "Bienvenida", nombre_meta: "goviaje_bienvenida", texto: "Hola {{nombre}}, gracias por contactar a GoViaje. Cuéntanos a qué país deseas viajar y te ayudamos con tu trámite de visa." },
+      { nombre: "Documentos pendientes", nombre_meta: "goviaje_documentos_pendientes", texto: "Hola {{nombre}}, para avanzar con tu trámite de visa nos falta que envíes algunos documentos. ¿Puedes enviarlos hoy?" },
+      { nombre: "Recordatorio de cita", nombre_meta: "goviaje_recordatorio_cita", texto: "Hola {{nombre}}, te recordamos tu cita para la visa. Llega 15 minutos antes con tus documentos originales." },
+      { nombre: "Resultado de trámite", nombre_meta: "goviaje_resultado_tramite", texto: "Hola {{nombre}}, tenemos una actualización sobre tu trámite de visa. Escríbenos si tienes dudas." }
     ];
 
     const ESTADOS_TRAMITE = [
@@ -846,6 +868,10 @@
       document.getElementById('campana-csv').classList.add('hidden');
       document.getElementById('campana-usar-csv').checked = false;
       document.getElementById('campana-usar-existentes').checked = true;
+      document.getElementById('campana-usar-filtro').checked = false;
+      document.getElementById('campana-filtro-campos').classList.add('hidden');
+      document.getElementById('campana-filtro-estado').value = '';
+      document.getElementById('campana-filtro-tipo-visa').value = '';
       actualizarTotalCampana();
     }
 
@@ -913,6 +939,11 @@
 
       document.getElementById('campana-usar-existentes').addEventListener('change', actualizarTotalCampana);
 
+      document.getElementById('campana-usar-filtro').addEventListener('change', e => {
+        document.getElementById('campana-filtro-campos').classList.toggle('hidden', !e.target.checked);
+        actualizarTotalCampana();
+      });
+
       document.getElementById('btn-cancelar-campana').addEventListener('click', () => {
         document.getElementById('modal-campana').classList.add('hidden');
       });
@@ -926,17 +957,22 @@
       document.getElementById('btn-enviar-campana').addEventListener('click', async () => {
         const nombre = document.getElementById('campana-nombre').value.trim();
         const plantilla = document.getElementById('campana-plantilla').value;
-        if (!nombre || !plantilla) { alert('Completa el nombre y selecciona una plantilla'); return; }
-        if (!NUMERO_ID) { alert('No hay número configurado. Carga el inbox primero.'); return; }
+        if (!plantilla) { alert('Selecciona una plantilla'); return; }
 
-        const contactosSeleccionados = document.getElementById('campana-usar-existentes').checked
-          ? CHATS.map(c => ({ telefono: c.telefono, nombre: c.nombre }))
+        const destinatariosSeleccionados = document.getElementById('campana-usar-existentes').checked
+          ? CHATS.map(c => ({ telefono: c.telefono, nombre: c.nombre, viajero_id: c.viajero_id }))
           : [];
         const csvPart = document.getElementById('campana-usar-csv').checked ? csvDestinatarios : [];
-        const combined = [...contactosSeleccionados, ...csvPart];
-        const destinatarios = [...new Map(combined.map(d => [d.telefono, d])).values()];
+        const destinatarios = [...destinatariosSeleccionados, ...csvPart];
 
-        if (destinatarios.length === 0) { alert('Selecciona al menos un grupo de destinatarios'); return; }
+        const usarFiltro = document.getElementById('campana-usar-filtro').checked;
+        const filtroEstado = usarFiltro ? (document.getElementById('campana-filtro-estado').value || undefined) : undefined;
+        const filtroTipoVisa = usarFiltro ? (document.getElementById('campana-filtro-tipo-visa').value || undefined) : undefined;
+
+        if (destinatarios.length === 0 && !usarFiltro) {
+          alert('Selecciona al menos un grupo de destinatarios o activa el filtro por estado de trámite');
+          return;
+        }
 
         const btnEnviar = document.getElementById('btn-enviar-campana');
         btnEnviar.textContent = 'Enviando...';
@@ -947,17 +983,18 @@
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
-              numero_id: NUMERO_ID,
               nombre,
               plantilla_nombre: plantilla,
               plantilla_params: null,
               destinatarios,
+              filtro_estado_tramite: filtroEstado,
+              filtro_tipo_visa: filtroTipoVisa,
             }),
           });
           const data = await res.json();
           document.getElementById('modal-campana').classList.add('hidden');
           if (res.ok) {
-            mostrarToast(`Campaña "${nombre}" encolada con ${data.total ?? destinatarios.length} destinatarios.`);
+            mostrarToast(`Campaña "${nombre || plantilla}" encolada con ${data.total ?? destinatarios.length} destinatarios.`);
           } else {
             alert('Error al crear campaña: ' + (data.error || res.status));
           }
