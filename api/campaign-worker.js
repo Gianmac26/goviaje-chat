@@ -13,7 +13,7 @@ module.exports = async function handler(req, res) {
   // Tomar la primera campaña pendiente o procesando
   const { data: campana } = await supabase
     .from('campanas')
-    .select('id, numero_id, plantilla_nombre, plantilla_params, estado, started_at')
+    .select('id, plantilla_nombre, plantilla_params, estado, started_at')
     .in('estado', ['pendiente', 'procesando'])
     .order('created_at', { ascending: true })
     .limit(1)
@@ -28,14 +28,7 @@ module.exports = async function handler(req, res) {
   }
   await supabase.from('campanas').update(updateFields).eq('id', campana.id);
 
-  // Obtener phone_number_id del número
-  const { data: numero } = await supabase
-    .from('numeros')
-    .select('phone_number_id')
-    .eq('id', campana.numero_id)
-    .single();
-
-  if (!numero) return res.status(500).json({ error: 'numero not found for campaign' });
+  const phoneNumberId = process.env.META_PHONE_NUMBER_ID;
 
   // Tomar siguiente batch de pendientes
   const { data: destinatarios } = await supabase
@@ -65,7 +58,7 @@ module.exports = async function handler(req, res) {
         : [];
 
       const metaRes = await fetch(
-        `https://graph.facebook.com/v19.0/${numero.phone_number_id}/messages`,
+        `https://graph.facebook.com/v19.0/${phoneNumberId}/messages`,
         {
           method: 'POST',
           headers: {
