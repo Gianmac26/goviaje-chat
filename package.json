@@ -1,7 +1,10 @@
 {
-  "name": "sierra-azul",
+  "name": "goviaje",
   "version": "1.0.0",
   "private": true,
+  "scripts": {
+    "test": "node --test 'api/_lib/*.test.js'"
+  },
   "dependencies": {
     "@supabase/supabase-js": "^2.45.0"
   }
