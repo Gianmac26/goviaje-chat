@@ -1271,76 +1271,90 @@
 
     function renderAnalytics() {
       if (!analyticsData) return;
-      const { mensajes, ventas } = analyticsData;
+      const { mensajes, tramites } = analyticsData;
       const content = document.getElementById('analytics-content');
       if (!content) return;
 
-      // CSS bar chart for por_etiqueta
-      const maxEtiqueta = mensajes.por_etiqueta?.length
-        ? Math.max(...mensajes.por_etiqueta.map(e => e.count), 1)
-        : 1;
-      const etiquetaBars = mensajes.por_etiqueta?.map(e => {
-        const pct = Math.round((e.count / maxEtiqueta) * 100);
-        const color = /^#[0-9A-Fa-f]{3,8}$/.test(e.color_hex) ? e.color_hex : '#004a7c';
-        return `<div class="flex items-center gap-3 mb-2">
-          <span class="w-28 text-sm text-right truncate" style="color:var(--texto-secundario)">${escapeHtml(e.etiqueta)}</span>
-          <div class="flex-1 bg-gray-100 rounded-full h-3">
-            <div class="h-3 rounded-full" style="width:${pct}%;background:${color}"></div>
-          </div>
-          <span class="w-8 text-sm text-right">${e.count}</span>
-        </div>`;
-      }).join('') || '<p class="text-sm" style="color:var(--texto-secundario)">Sin etiquetas</p>';
+      const porEstado = tramites.por_estado || {};
+      const estadoCards = ESTADOS_TRAMITE.map((estado) =>
+        estadoCard(estado, porEstado[estado] ?? 0, ESTADO_TRAMITE_STYLE[estado].color)
+      ).join('');
 
-      // Ventas por estado
-      const pe = ventas.por_estado || {};
-      const topClientesRows = ventas.top_clientes?.map(c =>
-        `<tr class="border-b border-gray-100">
-          <td class="py-2 text-sm">${escapeHtml(c.nombre || '—')}</td>
-          <td class="py-2 text-sm" style="color:var(--texto-secundario)">${escapeHtml(c.telefono || '—')}</td>
-          <td class="py-2 text-sm font-semibold text-right">${c.total_bidones ?? 0}</td>
-        </tr>`
-      ).join('') || '<tr><td colspan="3" class="py-4 text-center text-sm" style="color:var(--texto-secundario)">Sin datos</td></tr>';
+      const porTipoVisa = tramites.por_tipo_visa || {};
+      const tipoVisaRows = TIPOS_VISA.map((tipo) => {
+        const count = porTipoVisa[tipo] ?? 0;
+        return `<tr class="border-b border-gray-100">
+          <td class="py-2 text-sm">${escapeHtml(tipo)}</td>
+          <td class="py-2 text-sm font-semibold text-right">${count}</td>
+        </tr>`;
+      }).join('');
 
-      const ingresos = ventas.ingresos_soles != null ? Number(ventas.ingresos_soles).toFixed(2) : '0.00';
+      const proximasCitasRows = tramites.proximas_citas?.length
+        ? tramites.proximas_citas.map(c =>
+            `<tr class="border-b border-gray-100">
+              <td class="py-2 text-sm">${escapeHtml(c.fecha_cita)}</td>
+              <td class="py-2 text-sm">${escapeHtml(c.nombre)}</td>
+              <td class="py-2 text-sm" style="color:var(--texto-secundario)">${escapeHtml(TIPO_VISA_CORTO[c.tipo_visa] || c.tipo_visa)}</td>
+            </tr>`
+          ).join('')
+        : '<tr><td colspan="3" class="py-4 text-center text-sm" style="color:var(--texto-secundario)">Sin citas próximas</td></tr>';
+
+      const topViajerosRows = tramites.top_viajeros?.length
+        ? tramites.top_viajeros.map(v =>
+            `<tr class="border-b border-gray-100">
+              <td class="py-2 text-sm">${escapeHtml(v.nombre || '—')}</td>
+              <td class="py-2 text-sm" style="color:var(--texto-secundario)">${escapeHtml(v.telefono || '—')}</td>
+              <td class="py-2 text-sm font-semibold text-right">${v.total_tramites ?? 0}</td>
+            </tr>`
+          ).join('')
+        : '<tr><td colspan="3" class="py-4 text-center text-sm" style="color:var(--texto-secundario)">Sin datos</td></tr>';
 
       content.innerHTML = `
         <!-- MENSAJES -->
         <div class="mb-8">
           <h3 class="text-xs font-semibold uppercase tracking-wide mb-4 pb-2 border-b" style="color:var(--texto-secundario)">Mensajes</h3>
-          <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 mb-6">
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
             ${metricCard('Conversaciones', mensajes.total_chats ?? 0)}
             ${metricCard('Con IA', mensajes.chats_con_ia ?? 0)}
             ${metricCard('Sin IA', mensajes.chats_sin_ia ?? 0)}
             ${metricCard('Entrantes', mensajes.mensajes_entrantes ?? 0)}
             ${metricCard('Salientes', mensajes.mensajes_salientes ?? 0)}
           </div>
-          <h4 class="text-sm font-medium mb-3">Por etiqueta</h4>
-          ${etiquetaBars}
         </div>
 
-        <!-- VENTAS -->
+        <!-- TRÁMITES -->
         <div>
-          <h3 class="text-xs font-semibold uppercase tracking-wide mb-4 pb-2 border-b" style="color:var(--texto-secundario)">Ventas</h3>
-          <div class="grid grid-cols-2 gap-3 mb-6">
-            ${metricCard('Bidones entregados', ventas.bidones_entregados ?? 0)}
-            ${metricCard('Ingresos S/.', ingresos)}
-          </div>
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
-            ${estadoCard('Pendiente', pe.pendiente ?? 0, '#f59e0b')}
-            ${estadoCard('En ruta', pe.en_ruta ?? 0, '#3b82f6')}
-            ${estadoCard('Entregado', pe.entregado ?? 0, '#22c55e')}
-            ${estadoCard('Cancelado', pe.cancelado ?? 0, '#ef4444')}
-          </div>
-          <h4 class="text-sm font-medium mb-3">Top 5 clientes</h4>
+          <h3 class="text-xs font-semibold uppercase tracking-wide mb-4 pb-2 border-b" style="color:var(--texto-secundario)">Trámites</h3>
+          <h4 class="text-sm font-medium mb-3">Por estado</h4>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">${estadoCards}</div>
+
+          <h4 class="text-sm font-medium mb-3">Por tipo de visa</h4>
+          <table class="w-full mb-6">
+            <tbody>${tipoVisaRows}</tbody>
+          </table>
+
+          <h4 class="text-sm font-medium mb-3">Próximas citas (30 días)</h4>
+          <table class="w-full mb-6">
+            <thead>
+              <tr class="border-b-2" style="border-color:var(--border-soft)">
+                <th class="text-left py-2 text-xs font-semibold" style="color:var(--texto-secundario)">Fecha</th>
+                <th class="text-left py-2 text-xs font-semibold" style="color:var(--texto-secundario)">Viajero</th>
+                <th class="text-left py-2 text-xs font-semibold" style="color:var(--texto-secundario)">Visa</th>
+              </tr>
+            </thead>
+            <tbody>${proximasCitasRows}</tbody>
+          </table>
+
+          <h4 class="text-sm font-medium mb-3">Top 5 viajeros por cantidad de trámites</h4>
           <table class="w-full">
             <thead>
               <tr class="border-b-2" style="border-color:var(--border-soft)">
-                <th class="text-left py-2 text-xs font-semibold" style="color:var(--texto-secundario)">Cliente</th>
+                <th class="text-left py-2 text-xs font-semibold" style="color:var(--texto-secundario)">Viajero</th>
                 <th class="text-left py-2 text-xs font-semibold" style="color:var(--texto-secundario)">Teléfono</th>
-                <th class="text-right py-2 text-xs font-semibold" style="color:var(--texto-secundario)">Bidones</th>
+                <th class="text-right py-2 text-xs font-semibold" style="color:var(--texto-secundario)">Trámites</th>
               </tr>
             </thead>
-            <tbody>${topClientesRows}</tbody>
+            <tbody>${topViajerosRows}</tbody>
           </table>
         </div>
       `;
