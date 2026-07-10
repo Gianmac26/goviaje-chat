@@ -4,22 +4,21 @@ module.exports = async function handler(req, res) {
   if (req.method === 'OPTIONS') return res.status(200).end();
   if (req.method !== 'POST') return res.status(405).end();
 
-  const { chat_id, texto, agente_id } = req.body;
+  const { chat_id, texto, remitente } = req.body;
   if (!chat_id || !texto) return res.status(400).json({ error: 'chat_id and texto required' });
 
-  // Obtener teléfono y phone_number_id
   const { data: chat, error: chatErr } = await supabase
     .from('chats')
-    .select('id, contacto:contactos(telefono, numero:numeros(phone_number_id))')
+    .select('id, tramite_activo_id, viajero:viajeros(telefono)')
     .eq('id', chat_id)
     .single();
 
   if (chatErr || !chat) return res.status(404).json({ error: 'chat not found' });
+  if (!chat.tramite_activo_id) return res.status(409).json({ error: 'chat sin trámite activo' });
 
-  const phoneNumberId = chat.contacto.numero.phone_number_id;
-  const to = chat.contacto.telefono;
+  const phoneNumberId = process.env.META_PHONE_NUMBER_ID;
+  const to = chat.viajero.telefono;
 
-  // Llamar Meta Cloud API
   const metaRes = await fetch(
     `https://graph.facebook.com/v19.0/${phoneNumberId}/messages`,
     {
@@ -45,20 +44,21 @@ module.exports = async function handler(req, res) {
   const metaData = await metaRes.json();
   const wamid = metaData.messages?.[0]?.id || null;
 
-  // Guardar mensaje saliente
-  await supabase.from('mensajes').insert({
-    chat_id,
-    wamid,
-    direccion: 'saliente',
-    texto,
-    agente_id: agente_id || null,
-  });
+  const { data: mensaje } = await supabase
+    .from('mensajes')
+    .insert({
+      tramite_id: chat.tramite_activo_id,
+      remitente: remitente || 'agente',
+      contenido: texto,
+      wamid,
+    })
+    .select('id, created_at')
+    .single();
 
-  // Actualizar último mensaje del chat
   await supabase
     .from('chats')
     .update({ ultimo_mensaje: texto, ultimo_mensaje_at: new Date().toISOString() })
     .eq('id', chat_id);
 
-  return res.status(200).json({ ok: true, wamid });
+  return res.status(200).json({ ok: true, wamid, message: mensaje });
 };
