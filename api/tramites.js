@@ -72,9 +72,12 @@ module.exports = async function handler(req, res) {
     if (error) return res.status(500).json({ error: error.message });
 
     // El trámite recién creado pasa a ser el activo en la bandeja de este viajero
-    await supabase
+    const { error: chatSyncError } = await supabase
       .from('chats')
       .upsert({ viajero_id, tramite_activo_id: data.id }, { onConflict: 'viajero_id' });
+    if (chatSyncError) {
+      console.error('Error sincronizando chats.tramite_activo_id:', chatSyncError.message);
+    }
 
     return res.status(201).json(data);
   }
