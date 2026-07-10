@@ -44,7 +44,7 @@ module.exports = async function handler(req, res) {
   const metaData = await metaRes.json();
   const wamid = metaData.messages?.[0]?.id || null;
 
-  const { data: mensaje } = await supabase
+  const { data: mensaje, error: mensajeError } = await supabase
     .from('mensajes')
     .insert({
       tramite_id: chat.tramite_activo_id,
@@ -54,11 +54,17 @@ module.exports = async function handler(req, res) {
     })
     .select('id, created_at')
     .single();
+  if (mensajeError) {
+    console.error('Error guardando mensaje saliente (el envío a WhatsApp ya se realizó):', mensajeError.message);
+  }
 
-  await supabase
+  const { error: chatUpdateError } = await supabase
     .from('chats')
     .update({ ultimo_mensaje: texto, ultimo_mensaje_at: new Date().toISOString() })
     .eq('id', chat_id);
+  if (chatUpdateError) {
+    console.error('Error actualizando chats.ultimo_mensaje:', chatUpdateError.message);
+  }
 
   return res.status(200).json({ ok: true, wamid, message: mensaje });
 };
