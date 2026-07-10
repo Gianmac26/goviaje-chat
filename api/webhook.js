@@ -1,5 +1,6 @@
 const crypto = require('crypto');
 const supabase = require('./_supabase');
+const { ESTADO_INICIAL, TIPO_VISA_DEFAULT } = require('./_lib/constants');
 
 async function getRawBody(req) {
   return new Promise((resolve, reject) => {
@@ -28,7 +29,6 @@ async function handler(req, res) {
   if (req.method === 'POST') {
     const rawBody = await getRawBody(req);
 
-    // Validar X-Hub-Signature-256
     const sig = req.headers['x-hub-signature-256'];
     const expected = 'sha256=' + crypto
       .createHmac('sha256', process.env.META_APP_SECRET)
@@ -46,78 +46,84 @@ async function handler(req, res) {
     if (change?.field !== 'messages') return res.status(200).end();
 
     const value = change.value;
-    const phoneNumberId = value.metadata?.phone_number_id;
     const messages = value.messages || [];
     const contacts = value.contacts || [];
 
     if (messages.length === 0) return res.status(200).end();
-
-    // Buscar numero_id en DB
-    const { data: numero } = await supabase
-      .from('numeros')
-      .select('id')
-      .eq('phone_number_id', phoneNumberId)
-      .single();
-
-    if (!numero) return res.status(200).end(); // número no registrado, ignorar
 
     for (const msg of messages) {
       if (msg.type !== 'text') continue;
 
       const telefono = msg.from;
       const contactInfo = contacts.find(c => c.wa_id === telefono);
-      const nombre = contactInfo?.profile?.name || telefono;
-      const avatar = nombre.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
+      const nombreCompleto = contactInfo?.profile?.name || telefono;
+      const [nombre, ...resto] = nombreCompleto.trim().split(/\s+/);
+      const apellido = resto.length > 0 ? resto.join(' ') : null;
       const texto = msg.text?.body || '';
-      const wamid = msg.id;
       const enviadoAt = new Date(parseInt(msg.timestamp) * 1000).toISOString();
 
-      // Upsert contacto
-      const { data: contacto, error: contactoError } = await supabase
-        .from('contactos')
-        .upsert(
-          { numero_id: numero.id, telefono, nombre, avatar },
-          { onConflict: 'numero_id,telefono' }
-        )
+      // Upsert viajero (no pisar apellido con null si no vino en el profile)
+      const viajeroPayload = { telefono, nombre: nombre || telefono };
+      if (apellido) viajeroPayload.apellido = apellido;
+      const { data: viajero, error: viajeroError } = await supabase
+        .from('viajeros')
+        .upsert(viajeroPayload, { onConflict: 'telefono' })
         .select('id')
         .single();
-      if (contactoError || !contacto) continue; // skip this message, return 200 at end
+      if (viajeroError || !viajero) continue;
 
-      // Upsert chat (UNIQUE contacto_id)
+      // Buscar chat existente para no perder su tramite_activo_id
+      const { data: chatExistente } = await supabase
+        .from('chats')
+        .select('id, tramite_activo_id')
+        .eq('viajero_id', viajero.id)
+        .maybeSingle();
+
+      let tramiteActivoId = chatExistente?.tramite_activo_id || null;
+
+      if (!tramiteActivoId) {
+        const { data: tramite, error: tramiteError } = await supabase
+          .from('tramites')
+          .insert({ viajero_id: viajero.id, tipo_visa: TIPO_VISA_DEFAULT, estado: ESTADO_INICIAL })
+          .select('id')
+          .single();
+        if (tramiteError || !tramite) continue;
+        tramiteActivoId = tramite.id;
+      }
+
       const ventanaExpiraAt = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
       const { data: chat, error: chatError } = await supabase
         .from('chats')
         .upsert(
           {
-            contacto_id: contacto.id,
+            viajero_id: viajero.id,
+            tramite_activo_id: tramiteActivoId,
             ultimo_mensaje: texto,
             ultimo_mensaje_at: enviadoAt,
             ventana_expira_at: ventanaExpiraAt,
           },
-          { onConflict: 'contacto_id', ignoreDuplicates: false }
+          { onConflict: 'viajero_id' }
         )
-        .select('id, no_leidos')
+        .select('id')
         .single();
-      if (chatError || !chat) continue; // skip this message
+      if (chatError || !chat) continue;
 
-      // Insert mensaje idempotente
       const { error: insertError } = await supabase
         .from('mensajes')
         .insert({
-          chat_id: chat.id,
-          wamid,
-          direccion: 'entrante',
-          texto,
-          enviado_at: enviadoAt,
+          tramite_id: tramiteActivoId,
+          remitente: 'viajero',
+          contenido: texto,
+          wamid: msg.id,
+          created_at: enviadoAt,
         });
 
-      // Solo incrementar no_leidos si el mensaje es nuevo (no duplicado)
+      // insertError.code === '23505' means this wamid already exists (Meta
+      // retried a delivery) — skip incrementing unread for the duplicate.
       if (!insertError) {
         await supabase.rpc('increment_chat_unread', { p_chat_id: chat.id });
-        await supabase
-          .from('chats')
-          .update({ ultimo_mensaje: texto, ultimo_mensaje_at: enviadoAt, ventana_expira_at: ventanaExpiraAt })
-          .eq('id', chat.id);
+      } else if (insertError.code !== '23505') {
+        console.error('Error insertando mensaje:', insertError.message);
       }
     }
 
@@ -127,6 +133,5 @@ async function handler(req, res) {
   return res.status(405).end();
 }
 
-// Desactivar body parser de Vercel para acceder al raw body (HMAC requiere el body sin parsear)
 handler.config = { api: { bodyParser: false } };
 module.exports = handler;
