@@ -427,13 +427,42 @@
       { bg: '#fee2e2',               color: '#b91c1c' },
     ];
 
+    const ESTADO_TRAMITE_STYLE = {
+      'Contacto Inicial':          { bg: '#e0f2fe', color: '#0369a1' },
+      'Recopilando Documentos':    { bg: '#fef3c7', color: '#b45309' },
+      'Solicitud Enviada':         { bg: '#ede9fe', color: '#6d28d9' },
+      'Cita Agendada':             { bg: '#dbeafe', color: '#1d4ed8' },
+      'En Resolución':             { bg: '#ffedd5', color: '#c2410c' },
+      'Aprobado':                  { bg: '#dcfce7', color: '#15803d' },
+      'Rechazado':                 { bg: '#fee2e2', color: '#b91c1c' },
+    };
+
+    const TIPO_VISA_CORTO = {
+      'EE.UU. Turismo/Negocios (B1/B2)': 'EE.UU. B1/B2',
+      'Canadá (Visitor Visa)': 'Canadá',
+      'México (Visa de Turista)': 'México',
+    };
+
+    function viajeroInitials(nombreCompleto) {
+      const parts = (nombreCompleto || '').trim().split(/\s+/).filter(Boolean);
+      if (parts.length === 0) return '??';
+      if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+      return (parts[0][0] + parts[1][0]).toUpperCase();
+    }
+
+    function viajeroAvatarColor(nombreCompleto) {
+      let hash = 0;
+      for (let i = 0; i < (nombreCompleto || '').length; i++) hash = (hash * 31 + nombreCompleto.charCodeAt(i)) >>> 0;
+      return AVATAR_COLORS[hash % AVATAR_COLORS.length];
+    }
+
     function renderChatList() {
       const cont = $("#tiles");
       cont.innerHTML = "";
 
       const q = textoBusqueda.trim().toLowerCase();
       const visibles = CHATS.filter((c) => {
-        if (filtroActivo !== "Todos" && c.tag !== filtroActivo) return false;
+        if (filtroActivo !== "Todos" && c.estado !== filtroActivo) return false;
         if (q) {
           const enNombre = c.nombre.toLowerCase().includes(q);
           const enMensaje = c.ultimoMensaje.toLowerCase().includes(q);
@@ -453,6 +482,7 @@
       visibles.forEach((c) => {
         const activo = c.id === chatActivoId;
         const win = getWindowStyle(c.minutosRestantes);
+        const estadoStyle = ESTADO_TRAMITE_STYLE[c.estado] || { bg: 'var(--celeste-claro)', color: 'var(--azul-egeo)' };
 
         const tile = document.createElement("div");
         tile.className = "tile cursor-pointer border-b px-4 py-3";
@@ -471,6 +501,8 @@
               "</span>"
             : "";
 
+        const tipoVisaCorto = TIPO_VISA_CORTO[c.tipoVisa] || c.tipoVisa || '—';
+
         tile.innerHTML =
           '<div class="flex items-center justify-between gap-2 mb-1">' +
             '<span class="font-bold text-sm truncate" style="color: var(--texto-principal);">' + escapeHtml(c.nombre) + "</span>" +
@@ -480,11 +512,13 @@
             '<span class="text-sm truncate" style="color: var(--texto-secundario);">' + escapeHtml(c.ultimoMensaje) + "</span>" +
             badge +
           "</div>" +
-          '<div class="flex items-center gap-2">' +
+          '<div class="flex items-center gap-2 flex-wrap">' +
             '<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded inline-flex items-center gap-1" style="background:' + win.bg + ";color:" + win.color + ';">' +
               '<span class="material-symbols-outlined text-[12px]">timer</span>' + win.texto +
             "</span>" +
-            '<span class="text-[10px] font-medium px-1.5 py-0.5 rounded" style="background: ' + (c.tagColor || 'var(--celeste-claro)') + '; color: ' + (c.tagColor ? '#fff' : 'var(--azul-egeo)') + ';">' + escapeHtml(c.tag) + "</span>" +
+            '<span class="text-[10px] font-medium px-1.5 py-0.5 rounded" style="background: var(--celeste-claro); color: var(--azul-egeo);">' + escapeHtml(tipoVisaCorto) + "</span>" +
+            (c.numeroPasaporte ? '<span class="text-[10px]" style="color: var(--texto-secundario);">Pasaporte: ' + escapeHtml(c.numeroPasaporte) + "</span>" : "") +
+            '<span class="text-[10px] font-medium px-1.5 py-0.5 rounded" style="background: ' + estadoStyle.bg + '; color: ' + estadoStyle.color + ';">' + escapeHtml(c.estado || '—') + "</span>" +
           "</div>";
 
         tile.addEventListener("click", () => seleccionarChat(c.id));
@@ -507,12 +541,13 @@
       }
 
       const iaOn = chat.iaActiva;
+      const avatarColor = viajeroAvatarColor(chat.nombre);
       header.innerHTML =
         '<div class="flex items-center gap-3 min-w-0">' +
-          '<div class="w-10 h-10 rounded-full flex items-center justify-center font-bold shrink-0" style="background: var(--celeste-claro); color: var(--azul-egeo);">' + escapeHtml(chat.avatar) + "</div>" +
+          '<div class="w-10 h-10 rounded-full flex items-center justify-center font-bold shrink-0" style="background: ' + avatarColor.bg + '; color: ' + avatarColor.color + ';">' + escapeHtml(viajeroInitials(chat.nombre)) + "</div>" +
           '<div class="min-w-0">' +
             '<div class="font-bold text-[15px] truncate" style="color: var(--texto-principal);">' + escapeHtml(chat.nombre) + "</div>" +
-            '<div class="text-[13px] truncate" style="color: var(--texto-secundario);">' + escapeHtml(chat.telefono) + "</div>" +
+            '<div class="text-[13px] truncate" style="color: var(--texto-secundario);">' + escapeHtml(chat.telefono) + " · " + escapeHtml(TIPO_VISA_CORTO[chat.tipoVisa] || chat.tipoVisa || '—') + "</div>" +
           "</div>" +
         "</div>" +
         '<div class="flex items-center gap-3 shrink-0">' +
@@ -537,13 +572,10 @@
         fechaSeparador(chat) + "</span></div>";
 
       chat.mensajes.forEach((m) => {
-        const esAgente = m.de === "agente";
-        if (esAgente) {
-          const iconoIA = chat.iaActiva
+        const esSaliente = m.de === "agente" || m.de === "ia";
+        if (esSaliente) {
+          const iconoIA = m.de === "ia"
             ? '<span class="material-symbols-outlined text-[14px]">smart_toy</span>'
-            : "";
-          const check = m.leido
-            ? '<span class="material-symbols-outlined text-[14px]" style="color: var(--verde-vivo);">done_all</span>'
             : "";
           html +=
             '<div class="self-end max-w-[78%]">' +
@@ -552,7 +584,6 @@
                 '<div class="flex items-center justify-end gap-1 mt-1" style="color: rgba(255,255,255,0.7);">' +
                   iconoIA +
                   '<span class="text-[10px] leading-none">' + escapeHtml(m.hora) + "</span>" +
-                  check +
                 "</div>" +
               "</div>" +
             "</div>";
