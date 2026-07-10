@@ -192,28 +192,37 @@
       </footer>
     </section>
 
-    <!-- PANEL PEDIDOS -->
-    <section id="panel-pedidos" class="hidden flex-1 flex flex-col min-w-0 overflow-hidden" style="background: var(--surface-bg);">
+    <!-- PANEL TRÁMITES -->
+    <section id="panel-tramites" class="hidden flex-1 flex flex-col min-w-0 overflow-hidden" style="background: var(--surface-bg);">
       <header class="h-[72px] shrink-0 px-6 flex items-center justify-between border-b bg-white" style="border-color: var(--border-soft);">
-        <h2 class="font-bold text-lg" style="color: var(--texto-principal);">Pedidos</h2>
-        <button id="btn-nuevo-pedido" class="flex items-center gap-2 px-4 py-2 rounded-lg text-white text-sm font-semibold" style="background: var(--azul-egeo);">
-          <span class="material-symbols-outlined text-[18px]">add</span> Nuevo pedido
+        <h2 class="font-bold text-lg" style="color: var(--texto-principal);">Trámites</h2>
+        <button id="btn-nuevo-tramite" class="flex items-center gap-2 px-4 py-2 rounded-lg text-white text-sm font-semibold" style="background: var(--azul-egeo);">
+          <span class="material-symbols-outlined text-[18px]">add</span> Nuevo trámite
         </button>
       </header>
 
       <!-- Stats bar -->
-      <div id="pedidos-stats" class="grid grid-cols-4 gap-4 p-4 shrink-0"></div>
+      <div id="tramites-stats" class="grid grid-cols-2 sm:grid-cols-4 gap-3 p-4 shrink-0"></div>
 
       <!-- Filtros -->
-      <div class="px-4 pb-3 flex items-center gap-3 shrink-0">
-        <select id="pedidos-filtro-estado" class="rounded-lg border px-3 py-2 text-sm outline-none" style="border-color: var(--border-soft);">
+      <div class="px-4 pb-3 flex items-center gap-3 flex-wrap shrink-0">
+        <select id="tramites-filtro-estado" class="rounded-lg border px-3 py-2 text-sm outline-none" style="border-color: var(--border-soft);">
           <option value="todos">Todos los estados</option>
-          <option value="pendiente">Pendiente</option>
-          <option value="en_ruta">En ruta</option>
-          <option value="entregado">Entregado</option>
-          <option value="cancelado">Cancelado</option>
+          <option value="Contacto Inicial">Contacto Inicial</option>
+          <option value="Recopilando Documentos">Recopilando Documentos</option>
+          <option value="Solicitud Enviada">Solicitud Enviada</option>
+          <option value="Cita Agendada">Cita Agendada</option>
+          <option value="En Resolución">En Resolución</option>
+          <option value="Aprobado">Aprobado</option>
+          <option value="Rechazado">Rechazado</option>
         </select>
-        <select id="pedidos-filtro-periodo" class="rounded-lg border px-3 py-2 text-sm outline-none" style="border-color: var(--border-soft);">
+        <select id="tramites-filtro-tipo-visa" class="rounded-lg border px-3 py-2 text-sm outline-none" style="border-color: var(--border-soft);">
+          <option value="todos">Todos los tipos de visa</option>
+          <option value="EE.UU. Turismo/Negocios (B1/B2)">EE.UU. Turismo/Negocios (B1/B2)</option>
+          <option value="Canadá (Visitor Visa)">Canadá (Visitor Visa)</option>
+          <option value="México (Visa de Turista)">México (Visa de Turista)</option>
+        </select>
+        <select id="tramites-filtro-periodo" class="rounded-lg border px-3 py-2 text-sm outline-none" style="border-color: var(--border-soft);">
           <option value="">Todos</option>
           <option value="hoy">Hoy</option>
           <option value="semana">Esta semana</option>
@@ -226,38 +235,50 @@
         <table class="w-full text-sm">
           <thead>
             <tr class="border-b" style="border-color: var(--border-soft);">
-              <th class="text-left py-2 px-2 font-semibold" style="color: var(--texto-secundario);">Cliente</th>
-              <th class="text-left py-2 px-2 font-semibold" style="color: var(--texto-secundario);">Bidones</th>
-              <th class="text-left py-2 px-2 font-semibold" style="color: var(--texto-secundario);">Dirección</th>
+              <th class="text-left py-2 px-2 font-semibold" style="color: var(--texto-secundario);">Viajero</th>
+              <th class="text-left py-2 px-2 font-semibold" style="color: var(--texto-secundario);">Tipo de visa</th>
+              <th class="text-left py-2 px-2 font-semibold" style="color: var(--texto-secundario);">Pasaporte</th>
               <th class="text-left py-2 px-2 font-semibold" style="color: var(--texto-secundario);">Estado</th>
-              <th class="text-left py-2 px-2 font-semibold" style="color: var(--texto-secundario);">S/.</th>
+              <th class="text-left py-2 px-2 font-semibold" style="color: var(--texto-secundario);">Cita</th>
               <th class="py-2 px-2"></th>
             </tr>
           </thead>
-          <tbody id="pedidos-tbody"></tbody>
+          <tbody id="tramites-tbody"></tbody>
         </table>
       </div>
 
-      <!-- Modal nuevo pedido -->
-      <div id="modal-pedido" class="hidden fixed inset-0 z-50 flex items-center justify-center" style="background: rgba(0,0,0,0.4);">
+      <!-- Modal nuevo trámite -->
+      <div id="modal-tramite" class="hidden fixed inset-0 z-50 flex items-center justify-center" style="background: rgba(0,0,0,0.4);">
         <div class="bg-white rounded-xl p-6 w-full max-w-md shadow-xl">
-          <h3 class="font-bold text-base mb-4">Nuevo pedido</h3>
+          <h3 class="font-bold text-base mb-4">Nuevo trámite</h3>
           <div class="flex flex-col gap-3">
-            <input id="pedido-buscar-cliente" type="text" placeholder="Buscar cliente por nombre o teléfono..."
+            <input id="tramite-buscar-viajero" type="text" placeholder="Buscar viajero existente por nombre o teléfono..."
               class="border rounded-lg px-3 py-2 text-sm outline-none" style="border-color: var(--border-soft);" />
-            <div id="pedido-cliente-resultado" class="hidden max-h-40 overflow-y-auto border rounded-lg" style="border-color: var(--border-soft);"></div>
-            <input id="pedido-cantidad" type="number" min="1" value="1" placeholder="Bidones"
+            <div id="tramite-viajero-resultado" class="hidden max-h-40 overflow-y-auto border rounded-lg" style="border-color: var(--border-soft);"></div>
+            <div class="grid grid-cols-2 gap-3">
+              <input id="tramite-nombre" type="text" placeholder="Nombre *"
+                class="border rounded-lg px-3 py-2 text-sm outline-none" style="border-color: var(--border-soft);" />
+              <input id="tramite-apellido" type="text" placeholder="Apellido"
+                class="border rounded-lg px-3 py-2 text-sm outline-none" style="border-color: var(--border-soft);" />
+            </div>
+            <input id="tramite-telefono" type="text" placeholder="Teléfono *"
               class="border rounded-lg px-3 py-2 text-sm outline-none" style="border-color: var(--border-soft);" />
-            <input id="pedido-direccion" type="text" placeholder="Dirección de entrega"
+            <select id="tramite-tipo-visa" class="border rounded-lg px-3 py-2 text-sm outline-none" style="border-color: var(--border-soft);">
+              <option value="">Tipo de visa *</option>
+              <option value="EE.UU. Turismo/Negocios (B1/B2)">EE.UU. Turismo/Negocios (B1/B2)</option>
+              <option value="Canadá (Visitor Visa)">Canadá (Visitor Visa)</option>
+              <option value="México (Visa de Turista)">México (Visa de Turista)</option>
+            </select>
+            <input id="tramite-pasaporte" type="text" placeholder="N° de pasaporte"
               class="border rounded-lg px-3 py-2 text-sm outline-none" style="border-color: var(--border-soft);" />
-            <input id="pedido-total" type="number" step="0.50" placeholder="Total S/."
+            <input id="tramite-fecha-cita" type="date"
               class="border rounded-lg px-3 py-2 text-sm outline-none" style="border-color: var(--border-soft);" />
-            <input id="pedido-notas" type="text" placeholder="Notas (opcional)"
-              class="border rounded-lg px-3 py-2 text-sm outline-none" style="border-color: var(--border-soft);" />
+            <textarea id="tramite-notas" rows="2" placeholder="Notas internas (opcional)"
+              class="border rounded-lg px-3 py-2 text-sm outline-none resize-none" style="border-color: var(--border-soft);"></textarea>
           </div>
           <div class="flex gap-2 mt-4 justify-end">
-            <button id="btn-cancelar-pedido" class="px-4 py-2 rounded-lg text-sm" style="color: var(--texto-secundario);">Cancelar</button>
-            <button id="btn-guardar-pedido" class="px-4 py-2 rounded-lg text-sm text-white font-semibold" style="background: var(--azul-egeo);">Guardar pedido</button>
+            <button id="btn-cancelar-tramite" class="px-4 py-2 rounded-lg text-sm" style="color: var(--texto-secundario);">Cancelar</button>
+            <button id="btn-guardar-tramite" class="px-4 py-2 rounded-lg text-sm text-white font-semibold" style="background: var(--azul-egeo);">Guardar trámite</button>
           </div>
         </div>
       </div>
@@ -1040,60 +1061,58 @@
       if (activeItem) activeItem.classList.add('active');
     }
 
-    // ─── PEDIDOS ─────────────────────────────────────────────────────────────
-    const ESTADO_PEDIDO = {
-      pendiente: { label: 'Pendiente', bg: '#fef3c7', color: '#b45309' },
-      en_ruta:   { label: 'En ruta',   bg: '#dbeafe', color: '#1d4ed8' },
-      entregado: { label: 'Entregado', bg: '#dcfce7', color: '#15803d' },
-      cancelado: { label: 'Cancelado', bg: '#fee2e2', color: '#b91c1c' },
-    };
+    // ─── TRÁMITES ────────────────────────────────────────────────────────────
+    let tramiteViajeroSeleccionado = null;
 
-    let pedidoClienteSeleccionado = null;
-
-    async function cargarPedidos() {
-      const estado = $('#pedidos-filtro-estado').value;
-      const periodo = $('#pedidos-filtro-periodo').value;
+    async function cargarTramites() {
+      const estado = $('#tramites-filtro-estado').value;
+      const tipoVisa = $('#tramites-filtro-tipo-visa').value;
+      const periodo = $('#tramites-filtro-periodo').value;
       const params = new URLSearchParams();
       if (estado !== 'todos') params.set('estado', estado);
+      if (tipoVisa !== 'todos') params.set('tipo_visa', tipoVisa);
       if (periodo) params.set('periodo', periodo);
 
       try {
-        const res = await fetch(`${API}/api/pedidos?${params}`);
+        const res = await fetch(`${API}/api/tramites?${params}`);
         if (!res.ok) return;
-        const pedidos = await res.json();
+        const tramites = await res.json();
 
         // Render stats cards
-        const conteo = { pendiente: 0, en_ruta: 0, entregado: 0, cancelado: 0 };
-        pedidos.forEach(p => { if (conteo[p.estado] !== undefined) conteo[p.estado]++; });
-        $('#pedidos-stats').innerHTML = Object.entries(ESTADO_PEDIDO).map(([key, s]) =>
-          `<div class="bg-white rounded-xl p-4 border" style="border-color: var(--border-soft);">
-            <div class="text-2xl font-bold" style="color: ${s.color};">${conteo[key]}</div>
-            <div class="text-xs mt-1" style="color: var(--texto-secundario);">${s.label}</div>
-          </div>`
-        ).join('');
+        const conteo = Object.fromEntries(ESTADOS_TRAMITE.map(e => [e, 0]));
+        tramites.forEach(t => { if (conteo[t.estado] !== undefined) conteo[t.estado]++; });
+        $('#tramites-stats').innerHTML = ESTADOS_TRAMITE.map((estado) => {
+          const s = ESTADO_TRAMITE_STYLE[estado];
+          return `<div class="bg-white rounded-xl p-4 border" style="border-color: var(--border-soft);">
+            <div class="text-2xl font-bold" style="color: ${s.color};">${conteo[estado]}</div>
+            <div class="text-xs mt-1" style="color: var(--texto-secundario);">${escapeHtml(estado)}</div>
+          </div>`;
+        }).join('');
 
         // Render tabla
-        const tbody = $('#pedidos-tbody');
-        if (pedidos.length === 0) {
-          tbody.innerHTML = '<tr><td colspan="6" class="text-center py-8" style="color: var(--texto-placeholder);">Sin pedidos para este período</td></tr>';
+        const tbody = $('#tramites-tbody');
+        if (tramites.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="6" class="text-center py-8" style="color: var(--texto-placeholder);">Sin trámites para este filtro</td></tr>';
           return;
         }
-        tbody.innerHTML = pedidos.map(p => {
-          const s = ESTADO_PEDIDO[p.estado] || ESTADO_PEDIDO.pendiente;
-          const options = Object.entries(ESTADO_PEDIDO)
-            .map(([k, v]) => `<option value="${k}" ${k === p.estado ? 'selected' : ''}>${v.label}</option>`)
+        tbody.innerHTML = tramites.map(t => {
+          const s = ESTADO_TRAMITE_STYLE[t.estado] || ESTADO_TRAMITE_STYLE['Contacto Inicial'];
+          const options = ESTADOS_TRAMITE
+            .map((e) => `<option value="${e}" ${e === t.estado ? 'selected' : ''}>${e}</option>`)
             .join('');
+          const nombreViajero = [t.viajero?.nombre, t.viajero?.apellido].filter(Boolean).join(' ') || '—';
+          const chatDelViajero = CHATS.find(c => c.viajero_id === t.viajero_id);
           return `<tr class="border-b hover:bg-gray-50 transition-colors" style="border-color: var(--border-soft);">
-            <td class="py-3 px-2 font-medium">${escapeHtml(p.contacto?.nombre || '—')}</td>
-            <td class="py-3 px-2">${p.cantidad}</td>
-            <td class="py-3 px-2 text-sm" style="color: var(--texto-secundario);">${escapeHtml(p.direccion || '—')}</td>
+            <td class="py-3 px-2 font-medium">${escapeHtml(nombreViajero)}</td>
+            <td class="py-3 px-2 text-sm">${escapeHtml(TIPO_VISA_CORTO[t.tipo_visa] || t.tipo_visa)}</td>
+            <td class="py-3 px-2 text-sm" style="color: var(--texto-secundario);">${escapeHtml(t.numero_pasaporte || '—')}</td>
             <td class="py-3 px-2">
-              <select data-pedido-id="${p.id}" class="pedido-estado-select text-xs rounded px-2 py-1 font-semibold border-0 outline-none cursor-pointer"
+              <select data-tramite-id="${t.id}" class="tramite-estado-select text-xs rounded px-2 py-1 font-semibold border-0 outline-none cursor-pointer"
                 style="background: ${s.bg}; color: ${s.color};">${options}</select>
             </td>
-            <td class="py-3 px-2 text-sm">${p.total_soles ? 'S/. ' + Number(p.total_soles).toFixed(2) : '—'}</td>
+            <td class="py-3 px-2 text-sm">${t.fecha_cita || '—'}</td>
             <td class="py-3 px-2">
-              ${p.chat_id ? `<button data-chat-id="${p.chat_id}" class="pedido-ir-chat p-1 rounded hover:bg-gray-100 transition-colors" title="Ver chat">
+              ${chatDelViajero ? `<button data-chat-id="${chatDelViajero.id}" class="tramite-ir-chat p-1 rounded hover:bg-gray-100 transition-colors" title="Ver chat">
                 <span class="material-symbols-outlined text-[18px]" style="color: var(--azul-egeo);">chat</span>
               </button>` : ''}
             </td>
@@ -1101,65 +1120,70 @@
         }).join('');
 
         // Event listeners para cambio de estado
-        tbody.querySelectorAll('.pedido-estado-select').forEach(sel => {
+        tbody.querySelectorAll('.tramite-estado-select').forEach(sel => {
           sel.addEventListener('change', async () => {
             const nuevoEstado = sel.value;
-            const nuevoEstiloData = ESTADO_PEDIDO[nuevoEstado] || ESTADO_PEDIDO.pendiente;
+            const nuevoEstiloData = ESTADO_TRAMITE_STYLE[nuevoEstado] || ESTADO_TRAMITE_STYLE['Contacto Inicial'];
             sel.style.background = nuevoEstiloData.bg;
             sel.style.color = nuevoEstiloData.color;
             try {
-              await fetch(`${API}/api/pedidos?id=${sel.dataset.pedidoId}`, {
+              await fetch(`${API}/api/tramites?id=${sel.dataset.tramiteId}`, {
                 method: 'PATCH',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ estado: nuevoEstado }),
               });
-              await cargarPedidos();
+              await cargarTramites();
+              await loadInitialData();
+              renderChatList();
             } catch (e) {
               console.error('Error cambiando estado:', e);
             }
           });
         });
 
-        // Ir al chat del pedido
-        tbody.querySelectorAll('.pedido-ir-chat').forEach(btn => {
+        // Ir al chat del trámite
+        tbody.querySelectorAll('.tramite-ir-chat').forEach(btn => {
           btn.addEventListener('click', () => {
             navegarA('inbox');
             seleccionarChat(btn.dataset.chatId);
           });
         });
       } catch (e) {
-        console.error('Error cargando pedidos:', e);
+        console.error('Error cargando trámites:', e);
       }
     }
 
-    function initPedidos() {
-      $('#pedidos-filtro-estado').addEventListener('change', cargarPedidos);
-      $('#pedidos-filtro-periodo').addEventListener('change', cargarPedidos);
+    function initTramites() {
+      $('#tramites-filtro-estado').addEventListener('change', cargarTramites);
+      $('#tramites-filtro-tipo-visa').addEventListener('change', cargarTramites);
+      $('#tramites-filtro-periodo').addEventListener('change', cargarTramites);
 
-      $('#btn-nuevo-pedido').addEventListener('click', () => {
-        pedidoClienteSeleccionado = null;
-        $('#pedido-buscar-cliente').value = '';
-        $('#pedido-cantidad').value = '1';
-        $('#pedido-direccion').value = '';
-        $('#pedido-total').value = '';
-        $('#pedido-notas').value = '';
-        $('#pedido-cliente-resultado').classList.add('hidden');
-        $('#modal-pedido').classList.remove('hidden');
+      $('#btn-nuevo-tramite').addEventListener('click', () => {
+        tramiteViajeroSeleccionado = null;
+        $('#tramite-buscar-viajero').value = '';
+        $('#tramite-nombre').value = '';
+        $('#tramite-apellido').value = '';
+        $('#tramite-telefono').value = '';
+        $('#tramite-tipo-visa').value = '';
+        $('#tramite-pasaporte').value = '';
+        $('#tramite-fecha-cita').value = '';
+        $('#tramite-notas').value = '';
+        $('#tramite-viajero-resultado').classList.add('hidden');
+        $('#modal-tramite').classList.remove('hidden');
       });
 
-      $('#btn-cancelar-pedido').addEventListener('click', () => {
-        $('#modal-pedido').classList.add('hidden');
+      $('#btn-cancelar-tramite').addEventListener('click', () => {
+        $('#modal-tramite').classList.add('hidden');
       });
 
-      // Click fuera del modal lo cierra
-      $('#modal-pedido').addEventListener('click', e => {
-        if (e.target === $('#modal-pedido')) $('#modal-pedido').classList.add('hidden');
+      $('#modal-tramite').addEventListener('click', e => {
+        if (e.target === $('#modal-tramite')) $('#modal-tramite').classList.add('hidden');
       });
 
-      // Buscar cliente en el modal
-      $('#pedido-buscar-cliente').addEventListener('input', async e => {
+      // Buscar viajero existente en el modal (autocompletar)
+      $('#tramite-buscar-viajero').addEventListener('input', async e => {
         const q = e.target.value.trim().toLowerCase();
-        const div = $('#pedido-cliente-resultado');
+        const div = $('#tramite-viajero-resultado');
         if (q.length < 2) { div.classList.add('hidden'); return; }
         const coincidencias = CHATS.filter(c =>
           c.nombre.toLowerCase().includes(q) || (c.telefono && c.telefono.includes(q))
@@ -1167,53 +1191,65 @@
         if (coincidencias.length === 0) { div.classList.add('hidden'); return; }
         div.classList.remove('hidden');
         div.innerHTML = coincidencias.map(c =>
-          `<button class="pedido-cliente-opcion w-full text-left px-3 py-2 text-sm hover:bg-gray-50 transition-colors"
-            data-contacto-id="${escapeHtml(c.contacto_id)}" data-nombre="${escapeHtml(c.nombre)}">
+          `<button class="tramite-viajero-opcion w-full text-left px-3 py-2 text-sm hover:bg-gray-50 transition-colors"
+            data-viajero-id="${escapeHtml(c.viajero_id)}" data-nombre="${escapeHtml(c.nombre)}" data-telefono="${escapeHtml(c.telefono)}">
             <span class="font-medium">${escapeHtml(c.nombre)}</span>
             <span class="ml-2 text-xs" style="color: var(--texto-secundario);">${escapeHtml(c.telefono || '')}</span>
           </button>`
         ).join('');
-        div.querySelectorAll('.pedido-cliente-opcion').forEach(btn => {
+        div.querySelectorAll('.tramite-viajero-opcion').forEach(btn => {
           btn.addEventListener('click', () => {
-            pedidoClienteSeleccionado = btn.dataset.contactoId;
-            $('#pedido-buscar-cliente').value = btn.dataset.nombre;
+            tramiteViajeroSeleccionado = btn.dataset.viajeroId;
+            const [nombre, ...resto] = btn.dataset.nombre.split(' ');
+            $('#tramite-nombre').value = nombre || '';
+            $('#tramite-apellido').value = resto.join(' ');
+            $('#tramite-telefono').value = btn.dataset.telefono;
+            $('#tramite-buscar-viajero').value = btn.dataset.nombre;
             div.classList.add('hidden');
           });
         });
       });
 
-      $('#btn-guardar-pedido').addEventListener('click', async () => {
-        // Intentar encontrar contacto_id desde CHATS si no fue seleccionado del dropdown
-        if (!pedidoClienteSeleccionado) {
-          const nombre = $('#pedido-buscar-cliente').value.trim();
-          const match = CHATS.find(c => c.nombre.toLowerCase() === nombre.toLowerCase());
-          if (match) pedidoClienteSeleccionado = match.contacto_id;
+      $('#btn-guardar-tramite').addEventListener('click', async () => {
+        const nombre = $('#tramite-nombre').value.trim();
+        const telefono = $('#tramite-telefono').value.trim();
+        const tipoVisa = $('#tramite-tipo-visa').value;
+        if (!tipoVisa) { alert('Selecciona el tipo de visa'); return; }
+        if (!tramiteViajeroSeleccionado && (!nombre || !telefono)) {
+          alert('Selecciona un viajero existente o ingresa nombre y teléfono para uno nuevo');
+          return;
         }
-        if (!pedidoClienteSeleccionado) { alert('Selecciona un cliente de la lista'); return; }
 
         const body = {
-          contacto_id: pedidoClienteSeleccionado,
-          cantidad: parseInt($('#pedido-cantidad').value) || 1,
-          direccion: $('#pedido-direccion').value.trim() || null,
-          total_soles: parseFloat($('#pedido-total').value) || null,
-          notas: $('#pedido-notas').value.trim() || null,
+          tipo_visa: tipoVisa,
+          numero_pasaporte: $('#tramite-pasaporte').value.trim() || null,
+          fecha_cita: $('#tramite-fecha-cita').value || null,
+          notas_internas: $('#tramite-notas').value.trim() || null,
         };
+        if (tramiteViajeroSeleccionado) {
+          body.viajero_id = tramiteViajeroSeleccionado;
+        } else {
+          body.viajero = { nombre, apellido: $('#tramite-apellido').value.trim() || null, telefono };
+        }
+
         try {
-          const res = await fetch(`${API}/api/pedidos`, {
+          const res = await fetch(`${API}/api/tramites`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(body),
           });
           if (res.ok) {
-            $('#modal-pedido').classList.add('hidden');
-            await cargarPedidos();
+            $('#modal-tramite').classList.add('hidden');
+            await cargarTramites();
+            await loadInitialData();
+            renderChatList();
           } else {
             const err = await res.json().catch(() => ({}));
-            alert('Error guardando pedido: ' + (err.error || res.status));
+            alert('Error guardando trámite: ' + (err.error || res.status));
           }
         } catch (e) {
-          console.error('Error creando pedido:', e);
-          alert('Error de red al guardar el pedido');
+          console.error('Error creando trámite:', e);
+          alert('Error de red al guardar el trámite');
         }
       });
     }
