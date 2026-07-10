@@ -328,14 +328,28 @@
       { nombre: "Oferta primer bidón", nombre_meta: "oferta_primer_bidon", texto: "Hola {{nombre}}, te ofrecemos tu primer bidón de agua ozonizada Sierra Azul a S/5. Calidad certificada, entrega a domicilio en Huanta." }
     ];
 
+    const ESTADOS_TRAMITE = [
+      'Contacto Inicial',
+      'Recopilando Documentos',
+      'Solicitud Enviada',
+      'Cita Agendada',
+      'En Resolución',
+      'Aprobado',
+      'Rechazado',
+    ];
+    const TIPOS_VISA = [
+      'EE.UU. Turismo/Negocios (B1/B2)',
+      'Canadá (Visitor Visa)',
+      'México (Visa de Turista)',
+    ];
+
     let CHATS = [];
-    let ETIQUETAS = ['Todos'];
+    let ESTADOS_FILTRO = ['Todos', ...ESTADOS_TRAMITE];
     let chatActivoId = null;
     let filtroActivo = 'Todos';
     let textoBusqueda = '';
     let pollingInterval = null;
     let ultimoMensajeAt = null;
-    let NUMERO_ID = null;
 
     const $ = (sel) => document.querySelector(sel);
 
@@ -399,7 +413,7 @@
     function renderFilterChips() {
       const cont = $("#filter-chips");
       cont.innerHTML = "";
-      ETIQUETAS.forEach((tag) => {
+      ESTADOS_FILTRO.forEach((tag) => {
         const activo = tag === filtroActivo;
         const btn = document.createElement("button");
         btn.className = "chip shrink-0 text-sm font-medium px-3 py-1.5 rounded-full border whitespace-nowrap";
@@ -610,36 +624,26 @@
         if (!chRes.ok) throw new Error('Error cargando chats: ' + chRes.status);
         const chats = await chRes.json();
 
-        CHATS = chats.map(c => ({
-          id: c.id,
-          contacto_id: c.contacto?.id,
-          nombre: c.contacto?.nombre || '—',
-          telefono: c.contacto?.telefono || '',
-          avatar: c.contacto?.avatar || '??',
-          tag: c.etiqueta?.nombre || '',
-          tagColor: c.etiqueta?.color_hex || null,
-          ultimoMensaje: c.ultimo_mensaje || '',
-          hora: c.ultimo_mensaje_at ? formatHora(c.ultimo_mensaje_at) : '—',
-          noLeidos: c.no_leidos || 0,
-          minutosRestantes: c.ventana_expira_at ? calcMinutosRestantes(c.ventana_expira_at) : 0,
-          iaActiva: c.ia_activa,
-          agente_id: c.agente_id,
-          mensajes: [],
-        }));
-
-        const numeroId = chats[0]?.contacto?.numero_id;
-        if (numeroId) {
-          NUMERO_ID = numeroId;
-          try {
-            const etRes = await fetch(`${API}/api/etiquetas?numero_id=${numeroId}`);
-            if (etRes.ok) {
-              const etData = await etRes.json();
-              ETIQUETAS = ['Todos', ...etData.map(e => e.nombre)];
-            }
-          } catch (e) {
-            console.error('Error cargando etiquetas:', e);
-          }
-        }
+        CHATS = chats.map(c => {
+          const nombreCompleto = [c.viajero?.nombre, c.viajero?.apellido].filter(Boolean).join(' ') || '—';
+          return {
+            id: c.id,
+            viajero_id: c.viajero?.id,
+            nombre: nombreCompleto,
+            telefono: c.viajero?.telefono || '',
+            tipoVisa: c.tramite?.tipo_visa || null,
+            numeroPasaporte: c.tramite?.numero_pasaporte || null,
+            estado: c.tramite?.estado || null,
+            fechaCita: c.tramite?.fecha_cita || null,
+            tramiteActivoId: c.tramite_activo_id || c.tramite?.id || null,
+            ultimoMensaje: c.ultimo_mensaje || '',
+            hora: c.ultimo_mensaje_at ? formatHora(c.ultimo_mensaje_at) : '—',
+            noLeidos: c.no_leidos || 0,
+            minutosRestantes: c.ventana_expira_at ? calcMinutosRestantes(c.ventana_expira_at) : 0,
+            iaActiva: c.ia_activa,
+            mensajes: [],
+          };
+        });
       } catch (e) {
         console.error('Error cargando chats:', e);
       }
@@ -663,14 +667,12 @@
         const chat = getChat(id);
         if (chat) {
           chat.mensajes = mensajes.map(m => ({
-            de: m.direccion === 'saliente' ? 'agente' : 'cliente',
-            texto: m.texto,
-            hora: formatHora(m.enviado_at),
-            leido: m.leido,
-            ia: m.enviado_por_ia,
+            de: m.remitente === 'viajero' ? 'viajero' : m.remitente,
+            texto: m.contenido,
+            hora: formatHora(m.created_at),
           }));
           if (mensajes.length > 0) {
-            ultimoMensajeAt = mensajes[mensajes.length - 1].enviado_at;
+            ultimoMensajeAt = mensajes[mensajes.length - 1].created_at;
           }
           chat.noLeidos = 0;
         }
@@ -707,14 +709,12 @@
             if (chat) {
               nuevos.forEach(m => {
                 chat.mensajes.push({
-                  de: m.direccion === 'saliente' ? 'agente' : 'cliente',
-                  texto: m.texto,
-                  hora: formatHora(m.enviado_at),
-                  leido: m.leido,
-                  ia: m.enviado_por_ia,
+                  de: m.remitente === 'viajero' ? 'viajero' : m.remitente,
+                  texto: m.contenido,
+                  hora: formatHora(m.created_at),
                 });
               });
-              ultimoMensajeAt = nuevos[nuevos.length - 1].enviado_at;
+              ultimoMensajeAt = nuevos[nuevos.length - 1].created_at;
               renderChatWindow();
             }
           }
@@ -753,7 +753,7 @@
       // Optimistic UI: show message before API confirms
       const chat = getChat(chatActivoId);
       if (chat) {
-        chat.mensajes.push({ de: "agente", texto, hora: horaActual(), leido: false });
+        chat.mensajes.push({ de: "agente", texto, hora: horaActual() });
         chat.ultimoMensaje = texto;
         chat.hora = horaActual();
         renderChatList();
@@ -770,7 +770,7 @@
           console.error("Error al enviar:", await res.json());
         } else {
           const data = await res.json();
-          ultimoMensajeAt = data.message?.enviado_at || new Date().toISOString();
+          ultimoMensajeAt = data.message?.created_at || new Date().toISOString();
         }
       } catch (e) {
         console.error("Error de red al enviar:", e);
