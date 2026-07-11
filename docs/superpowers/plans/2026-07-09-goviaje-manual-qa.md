@@ -24,5 +24,9 @@ in the Vercel project (or `.env` for `vercel dev`).
 7. Go to the campaign modal → check "Filtrar por estado de trámite", pick
    "Contacto Inicial", pick a plantilla, send → confirm `campanas` and
    `campana_destinatarios` rows appear in Supabase with your test viajero
-   as a recipient (worker cron will pick it up on its next run, or hit
-   `GET /api/campaign-worker` manually to process it immediately).
+   as a recipient. **Note:** `vercel.json` has no `crons` entry pointing at
+   `/api/campaign-worker` (this was already true before the GoViaje
+   migration — campaigns were never auto-scheduled). A created campaign
+   will sit in `pendiente` until you either add a Vercel Cron entry for
+   `GET /api/campaign-worker` or trigger it manually/externally on a
+   schedule. Hit `GET /api/campaign-worker` manually to process it now.
