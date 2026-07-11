@@ -932,7 +932,7 @@
           return { telefono, nombre: nombre || telefono };
         }).filter(d => d.telefono);
         const info = document.getElementById('campana-csv-info');
-        info.textContent = `${csvDestinatarios.length} contactos del CSV`;
+        info.textContent = `${csvDestinatarios.length} viajeros del CSV`;
         info.classList.remove('hidden');
         actualizarTotalCampana();
       });
